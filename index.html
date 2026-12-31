@@ -1,0 +1,3342 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uni Routine, Attendance, Homework & CT Tracker</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-elev: #111827;
+      --card: #151e2e;
+      --card-2: #1b263b;
+      --border: #26334d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --present: #10b981;
+      --present-bg: rgba(16, 185, 129, 0.16);
+      --absent: #ef4444;
+      --absent-bg: rgba(239, 68, 68, 0.16);
+      --off: #94a3b8;
+      --off-bg: rgba(148, 163, 184, 0.12);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --hw-bg: rgba(56, 189, 248, 0.16);
+      --hw-text: #38bdf8;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --radius: 12px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --dim: #94a3b8;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --present: #16a34a;
+      --present-bg: #dcfce7;
+      --absent: #dc2626;
+      --absent-bg: #fee2e2;
+      --off: #64748b;
+      --off-bg: #f1f5f9;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --hw-bg: #e0f2fe;
+      --hw-text: #0369a1;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      box-shadow: var(--shadow);
+    }
+    .topbar h1 { margin: 0; font-size: 1.08rem; font-weight: 700; letter-spacing: -0.01em; }
+    .topbar .sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .controls-bar select, .controls-bar input, .btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-warn { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+    .btn-success { background: #15803d; border-color: #15803d; color: #fff; }
+    .btn-danger { color: var(--absent); border-color: rgba(239,68,68,0.4); }
+    .btn-lg { padding: 11px 18px; font-size: 0.9rem; border-radius: 10px; }
+
+    .target-pills {
+      display: inline-flex;
+      align-items: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .target-pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .target-pill.active { background: var(--primary); color: #fff; }
+
+    .profile-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    /* Container & Tabs */
+    .app-container {
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 16px 18px 50px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .nav-tab {
+      flex: 1 1 170px;
+      padding: 9px 14px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: 0.15s ease;
+    }
+    .nav-tab:hover { background: var(--card-2); color: var(--text); }
+    .nav-tab.active { background: var(--primary); color: #fff; }
+    .tab-badge {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      background: rgba(255,255,255,0.2);
+      color: inherit;
+    }
+    .nav-tab:not(.active) .tab-badge {
+      background: var(--card-2);
+      color: var(--muted);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Panels */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .panel-title { font-size: 1rem; font-weight: 700; margin: 0; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .empty-banner {
+      background: var(--primary-soft);
+      border: 1px dashed var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+
+    /* Week Strip & Mode Bar */
+    .week-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .week-pill {
+      padding: 5px 11px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .week-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .miss-dot {
+      background: var(--absent); color: #fff; border-radius: 10px; padding: 0 5px; font-size: 0.68rem;
+    }
+    .hw-dot {
+      background: var(--hw-text); color: #fff; border-radius: 10px; padding: 0 5px; font-size: 0.68rem;
+    }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-2);
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+    }
+    .mode-bar select {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.78rem;
+    }
+
+    .arrange-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn);
+      border-radius: 9px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+    }
+    .arrange-bar select {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+    .b-present { background: var(--present-bg); color: var(--present); }
+    .b-absent { background: var(--absent-bg); color: var(--absent); }
+    .b-off { background: var(--off-bg); color: var(--off); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-hw { background: var(--hw-bg); color: var(--hw-text); }
+
+    /* Routine Table */
+    .table-wrap { overflow-x: auto; }
+    table.routine {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 960px;
+      table-layout: fixed;
+    }
+    table.routine th, table.routine td {
+      border: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+      padding: 4px;
+    }
+    table.routine th { background: var(--card-2); font-size: 0.76rem; padding: 7px 4px; }
+    table.routine th .time { display: block; font-weight: 500; font-size: 0.67rem; color: var(--muted); }
+
+    .day-cell { font-weight: 800; font-size: 0.96rem; background: var(--card-2); width: 68px; }
+    .day-actions { display: flex; flex-direction: column; gap: 3px; margin-top: 5px; }
+    .day-mini-btn {
+      font-size: 0.64rem; padding: 2px 4px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); border-radius: 4px; cursor: pointer; font-weight: 600;
+    }
+    .day-mini-btn:hover { border-color: var(--primary); }
+    .break-col {
+      background: var(--card-2); width: 44px; writing-mode: vertical-rl;
+      transform: rotate(180deg); font-size: 0.74rem; color: var(--muted); font-weight: 700;
+    }
+    .empty-cell { background: var(--bg); color: var(--dim); font-size: 0.75rem; height: 106px; }
+    .empty-cell.drop-ready { border: 1.5px dashed var(--border) !important; }
+    .empty-cell.drag-over, .class-cell.drag-over {
+      outline: 2.5px dashed var(--primary) !important;
+      outline-offset: -3px;
+      background: var(--primary-soft) !important;
+    }
+
+    .add-slot-btn {
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .add-slot-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .class-cell {
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      height: 106px;
+      padding: 0 !important;
+      vertical-align: top !important;
+      transition: background 0.12s;
+    }
+    .class-cell:hover { outline: 2px solid var(--primary); outline-offset: -2px; }
+    .class-cell.state-present { background: var(--present-bg); }
+    .class-cell.state-absent { background: var(--absent-bg); }
+    .class-cell.state-off { background: var(--off-bg); opacity: 0.78; }
+
+    .cell-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 104px;
+      padding: 6px 6px 28px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .arrange-active .cell-inner { cursor: grab; padding-bottom: 30px; }
+    .arrange-active .cell-inner:active { cursor: grabbing; }
+
+    .c-code { font-weight: 800; font-size: 0.87rem; display: block; margin-top: 2px; padding: 0 18px; }
+    .c-meta-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      margin-top: 2px;
+      max-width: 100%;
+    }
+    .c-meta {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px dashed transparent;
+    }
+    .c-meta:hover {
+      border-color: var(--primary);
+      color: var(--text);
+      background: var(--card);
+    }
+    .c-hw-preview {
+      font-size: 0.63rem;
+      color: var(--hw-text);
+      margin-top: 3px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+    .c-status {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .state-present .c-status { background: var(--present); border-color: var(--present); color: #fff; }
+    .state-absent .c-status { background: var(--absent); border-color: var(--absent); color: #fff; }
+    .state-off .c-status { background: var(--off); border-color: var(--off); color: #fff; }
+
+    .c-remove-btn {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: var(--absent-bg);
+      color: var(--absent);
+      font-size: 0.66rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .move-controls {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      right: 4px;
+      display: flex;
+      justify-content: center;
+      gap: 3px;
+    }
+    .move-btn {
+      flex: 1;
+      max-width: 26px;
+      height: 22px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 5px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+    .move-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .hw-cell-btn {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      right: 4px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 5px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .hw-cell-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .hw-cell-btn.has-pending { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+    .hw-cell-btn.all-done { background: var(--present-bg); border-color: var(--present); color: var(--present); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 999;
+      background: var(--bg-elev);
+      border: 1px solid var(--primary);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* KPIs & Analytics Tables */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      box-shadow: var(--shadow);
+    }
+    .kpi .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+    .kpi .val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; }
+    .kpi .sub-kpi { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+
+    table.analytics { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    table.analytics th, table.analytics td {
+      border: 1px solid var(--border);
+      padding: 8px 9px;
+      text-align: center;
+    }
+    table.analytics th { background: var(--card-2); font-weight: 700; font-size: 0.76rem; color: var(--muted); text-transform: uppercase; }
+    table.analytics td:first-child { text-align: left; font-weight: 700; }
+
+    .progress-track { width: 100%; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s ease; border-radius: 999px; }
+
+    /* Task Controls */
+    .task-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      background: var(--card-2);
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .task-toolbar input, .task-toolbar select {
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      background: var(--card);
+      color: var(--text);
+    }
+    .task-done-row { opacity: 0.58; text-decoration: line-through; }
+
+    /* CT Cards & Syllabus */
+    .ct-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 600px) { .ct-grid { grid-template-columns: 1fr; } }
+
+    .ct-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    .ct-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+    .ct-settings {
+      display: flex; gap: 10px; font-size: 0.76rem; color: var(--muted);
+      margin-bottom: 10px; align-items: center; flex-wrap: wrap;
+    }
+    .ct-settings input, .ct-settings select {
+      padding: 3px 6px; border: 1px solid var(--border); border-radius: 5px;
+      font-size: 0.76rem; background: var(--card-2); color: var(--text);
+    }
+    .ct-inputs { display: grid; gap: 8px; margin-bottom: 10px; }
+    .ct-inputs.cols-1 { grid-template-columns: repeat(1, 1fr); }
+    .ct-inputs.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .ct-inputs.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .ct-inputs.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .ct-inputs.cols-5 { grid-template-columns: repeat(5, 1fr); }
+    .ct-inputs.cols-6 { grid-template-columns: repeat(6, 1fr); }
+
+    .ct-field {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+    }
+    .ct-field.counted-best {
+      border-color: var(--present);
+      background: var(--present-bg);
+    }
+    .ct-field label { display: flex; justify-content: space-between; align-items: center; font-size: 0.69rem; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+    .ct-field input {
+      width: 100%; padding: 5px 4px; border: 1px solid var(--border);
+      border-radius: 5px; font-size: 0.86rem; font-weight: 700; text-align: center;
+      background: var(--card); color: var(--text);
+    }
+    .ct-summary {
+      font-size: 0.8rem;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .gap-note { margin-top: 4px; font-weight: 600; }
+
+    .syllabus-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+    .syllabus-table th, .syllabus-table td {
+      border: 1px solid var(--border);
+      padding: 5px;
+      vertical-align: middle;
+    }
+    .syllabus-table th { background: var(--card-2); color: var(--muted); font-size: 0.7rem; text-transform: uppercase; }
+    .syl-input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 4px 6px;
+      color: var(--text);
+      font-size: 0.77rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .syl-input:focus { background: var(--card-2); border-color: var(--primary); }
+    .syl-select {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      font-size: 0.73rem;
+      padding: 3px 4px;
+    }
+
+    .text-good { color: var(--present); }
+    .text-bad { color: var(--absent); }
+    .text-warn { color: var(--warn); }
+    .week-matrix th, .week-matrix td { font-size: 0.74rem; padding: 5px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center;
+      z-index: 200; padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      border-radius: 16px; width: 100%; max-width: 520px;
+      padding: 22px; box-shadow: 0 24px 55px rgba(0,0,0,0.5);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .modal-box.wizard-wide { max-width: 820px; padding: 26px 28px; }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px;
+    }
+    .modal-head h3 { margin: 0; font-size: 1.12rem; }
+    .modal-input {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 8px; background: var(--card-2); color: var(--text);
+      font-size: 0.86rem; outline: none;
+    }
+    .modal-input:focus { border-color: var(--primary); }
+    .hw-item {
+      display: flex; align-items: flex-start; gap: 8px; padding: 9px;
+      border: 1px solid var(--border); border-radius: 8px; margin-bottom: 7px; background: var(--card-2);
+    }
+    .hw-item.done { opacity: 0.6; }
+    .hw-item.done .hw-txt { text-decoration: line-through; }
+
+    /* Spacious Setup Wizard */
+    .wizard-steps {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .wiz-step-pill {
+      flex: 1;
+      text-align: center;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .wiz-step-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .wiz-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+    }
+    .wiz-card.highlight {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, var(--primary-soft), var(--card-2));
+    }
+    .wiz-card h4 { margin: 0 0 6px; font-size: 1rem; }
+    .wiz-card p { margin: 0 0 14px; font-size: 0.84rem; color: var(--muted); }
+    .wiz-or {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--dim);
+      margin: 14px 0;
+      letter-spacing: 0.08em;
+    }
+    .wiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .setup-label { display: block; font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .subj-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-bottom: 12px; }
+    .subj-table th, .subj-table td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    .subj-table th { background: var(--card-2); color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div>
+      <h1 id="appHeaderTitle">Uni Class, Attendance, Homework & CT Tracker</h1>
+      <div class="sub">Auto-Saved Locally</div>
+    </div>
+    <div class="controls-bar">
+      <button class="profile-chip" onclick="openProfileModal()" title="Switch Profile / Local Login">
+        <span>👤</span><strong id="activeProfileBadge">Default</strong><span>▾</span>
+      </button>
+
+      <button class="btn btn-primary" onclick="openSetupModal()" title="Edit Subjects, Days, Times & Presets">📚 Subjects & Setup</button>
+
+      <div style="display:inline-flex; align-items:center; gap:4px; font-size:0.76rem;">
+        <span>Target:</span>
+        <div class="target-pills" id="targetPills">
+          <button type="button" class="target-pill" onclick="setTargetAtt(75)">75%</button>
+          <button type="button" class="target-pill" onclick="setTargetAtt(80)">80%</button>
+          <button type="button" class="target-pill" onclick="setTargetAtt(90)">90%</button>
+        </div>
+        <input type="number" id="targetAttInput" min="50" max="100" value="80" style="width:50px;" title="Custom Attendance Target %">
+      </div>
+
+      <label style="font-size:0.76rem;">Wks:
+        <input type="number" id="totalWeeksInput" min="1" max="20" value="14" style="width:48px;">
+      </label>
+
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
+      <button class="btn btn-success" onclick="savePortableHtml()" title="Download .html backup">💾 Save HTML</button>
+      <button class="btn" onclick="exportData()">Export JSON</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()">Import</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn btn-danger" onclick="resetProfile()">Reset</button>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- TAB NAVIGATION -->
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-tab="routine" onclick="switchTab('routine')">
+        📅 Weekly Routine <span class="tab-badge" id="badgeRoutine">W1</span>
+      </button>
+      <button class="nav-tab" data-tab="tasks" onclick="switchTab('tasks')">
+        📝 Homework & Tasks <span class="tab-badge" id="badgeTasks">0</span>
+      </button>
+      <button class="nav-tab" data-tab="attendance" onclick="switchTab('attendance')">
+        📊 Attendance & Missed <span class="tab-badge" id="badgeAtt">--%</span>
+      </button>
+      <button class="nav-tab" data-tab="ct" onclick="switchTab('ct')">
+        🎯 CT Syllabus & Stats <span class="tab-badge" id="badgeCt">--%</span>
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: WEEKLY ROUTINE ==================== -->
+    <section id="tab-routine">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Weekly Class Routine — <span id="currentWeekLabel">Week 1</span></h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn" id="arrangeBtn" onclick="toggleArrangeMode()">🔀 Arrange Routine: OFF</button>
+            <button class="btn btn-primary" onclick="markWholeWeek('present')">✓ Mark Week Attended</button>
+            <button class="btn" onclick="markWholeWeek('')">Clear Week</button>
+          </div>
+        </div>
+
+        <div id="emptyRoutineBanner" class="empty-banner hidden">
+          <div><strong>Your routine grid is empty!</strong> Add your subjects in <strong>📚 Subjects & Setup</strong> (or load a preset), then click <strong>🔀 Arrange Routine</strong> to place classes into slots.</div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-primary" onclick="openSetupModal()">📚 Setup Subjects</button>
+            <button class="btn" onclick="if(!arrangeMode) toggleArrangeMode()">🔀 Arrange Routine</button>
+          </div>
+        </div>
+
+        <div class="week-strip" id="weekStrip"></div>
+
+        <div class="arrange-bar hidden" id="arrangeBar">
+          <div>
+            <strong>🔀 Arrange Mode Active:</strong> Drag &amp; drop blocks, use <strong>◀ ▲ ▼ ▶</strong> arrows, <strong>+ Add</strong> to empty cells, or <strong>✕</strong> to remove.
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <label>Apply changes to:
+              <select id="arrangeScope">
+                <option value="forward">From This Week → End</option>
+                <option value="all">All Weeks (W1–End)</option>
+                <option value="single">This Week Only</option>
+              </select>
+            </label>
+            <button class="btn btn-danger" onclick="resetRoutineScope()">↺ Reset to Base</button>
+            <button class="btn btn-primary" onclick="toggleArrangeMode()">✓ Done Arranging</button>
+          </div>
+        </div>
+
+        <div class="mode-bar">
+          <div>
+            <strong>Click Mode:</strong>
+            <select id="clickMode">
+              <option value="cycle">Cycle (Blank → ✓ Attended → ✗ Missed → — Off)</option>
+              <option value="absent">Quick Tick Non-Attendance (✗)</option>
+              <option value="present">Quick Tick Attended (✓)</option>
+            </select>
+            <span style="font-size:0.74rem; color:var(--muted); margin-left:8px;">
+              Click <strong>Teacher ✎</strong> to edit teacher/room • Click <strong>+ HW</strong> for homework
+            </span>
+          </div>
+          <div class="legend">
+            <span class="badge b-present">✓ Attended</span>
+            <span class="badge b-absent">✗ Missed</span>
+            <span class="badge b-off">— Off</span>
+            <span class="badge b-hw">📝 HW</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="routine" id="routineTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: HOMEWORK & TASKS ==================== -->
+    <section id="tab-tasks" class="hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Overall Homework & Class Tasks</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="taskSummaryBadges"></div>
+        </div>
+
+        <div class="task-toolbar">
+          <strong style="font-size:0.78rem;">+ Add Task:</strong>
+          <select id="quickTaskCourse"></select>
+          <select id="quickTaskWeek"></select>
+          <input type="text" id="quickTaskText" placeholder="Homework / task description..." style="flex:1; min-width:200px;" onkeydown="if(event.key==='Enter') addQuickTask()">
+          <input type="date" id="quickTaskDue" title="Due Date">
+          <select id="quickTaskPriority">
+            <option value="Normal">Normal</option>
+            <option value="High">High Priority</option>
+          </select>
+          <button class="btn btn-primary" onclick="addQuickTask()">Add</button>
+        </div>
+
+        <div class="task-toolbar">
+          <strong style="font-size:0.76rem; color:var(--muted);">Filter:</strong>
+          <select id="filterTaskStatus" onchange="renderTaskTable()">
+            <option value="all">All Status</option>
+            <option value="pending" selected>Pending Only</option>
+            <option value="done">Completed Only</option>
+          </select>
+          <select id="filterTaskCourse" onchange="renderTaskTable()"></select>
+          <select id="filterTaskWeek" onchange="renderTaskTable()">
+            <option value="all">All Weeks</option>
+            <option value="current">Current Week Only</option>
+          </select>
+          <input type="text" id="filterTaskSearch" placeholder="Search tasks..." oninput="renderTaskTable()" style="flex:1; min-width:150px;">
+        </div>
+
+        <div class="table-wrap">
+          <table class="analytics" id="overallTaskTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ATTENDANCE & MISSED CLASSES ==================== -->
+    <section id="tab-attendance" class="hidden">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">📊 Course Attendance vs Target (<span id="chartTargetLbl">80</span>%)</h2>
+          </div>
+          <div id="chartCourseAtt"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">📉 Missed Classes Over Weeks</h2>
+          </div>
+          <div id="chartWeeklyMissed"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Attendance Progress & Gap Analyzer (Target: <span id="targetTitleDisplay">80</span>%)</h2>
+          <span class="badge b-warn" id="termProgressBadge">0% Term Logged</span>
+        </div>
+        <div class="table-wrap">
+          <table class="analytics" id="courseAnalyticsTable"></table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Non-Attendance Counter Over Weeks (Missed Classes Matrix)</h2>
+          <span style="font-size:0.76rem; color:var(--muted);">Numbers show missed (✗) classes per week</span>
+        </div>
+        <div class="table-wrap">
+          <table class="analytics week-matrix" id="weekMatrixTable"></table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">🚨 Detailed Missed Classes Log (✗)</h2>
+          <span class="badge b-absent" id="missedLogCount">0 Missed</span>
+        </div>
+        <div class="table-wrap">
+          <table class="analytics" id="missedLogTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CT SYLLABUS & STATISTICS ==================== -->
+    <section id="tab-ct" class="hidden">
+      <div class="kpi-grid" id="ctKpiGrid"></div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">📈 CT Course Performance (Best N %)</h2>
+            <div style="display:flex; align-items:center; gap:6px; font-size:0.78rem;">
+              <span>Target CT %:</span>
+              <input type="number" id="targetCtPct" min="10" max="100" value="80" style="width:58px; padding:4px 6px; border:1px solid var(--border); border-radius:6px; background:var(--card-2); color:var(--text);" onchange="updateTargetCt(this.value)">
+            </div>
+          </div>
+          <div id="chartCtBars"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">📋 CT Statistics Summary</h2>
+            <span class="badge b-hw" id="overallCtAvg">Avg: --%</span>
+          </div>
+          <div class="table-wrap">
+            <table class="analytics" id="ctSummaryTable"></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="ct-grid" id="ctCardsContainer"></div>
+    </section>
+  </div>
+
+  <!-- Toast Notice -->
+  <div class="toast" id="toast"></div>
+
+  <!-- SPACIOUS 3-STEP SETUP WIZARD MODAL -->
+  <div class="modal-backdrop" id="setupModal">
+    <div class="modal-box wizard-wide">
+      <div class="modal-head">
+        <div>
+          <h3>👋 Welcome — Setup Your Academic Tracker</h3>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Quick 3-step setup (you can change anything later)</div>
+        </div>
+        <button class="btn" onclick="closeSetupModal()">✕</button>
+      </div>
+
+      <!-- Step Indicator Pills -->
+      <div class="wizard-steps">
+        <button type="button" class="wiz-step-pill active" data-step="1" onclick="goSetupStep(1)">1. Choose Start</button>
+        <button type="button" class="wiz-step-pill" data-step="2" onclick="goSetupStep(2)">2. Your Subjects</button>
+        <button type="button" class="wiz-step-pill" data-step="3" onclick="goSetupStep(3)">3. Class Hours & Details</button>
+      </div>
+
+      <!-- STEP 1: TEMPLATE OR SETUP YOUR OWN -->
+      <div id="wizStep1">
+        <div class="wiz-card highlight">
+          <h4>⚡ Load a Ready Template</h4>
+          <p>If your department/batch template is listed below, pick it and launch immediately with all subjects & routine ready.</p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+            <select id="presetSelect" class="modal-input" style="flex:1; min-width:250px; padding:11px 12px; font-size:0.9rem;">
+              <option value="me_h201_g1">ME L-3/T-2 Sec A (HUM 201, Group 1)</option>
+              <option value="me_h201_g2">ME L-3/T-2 Sec A (HUM 201, Group 2)</option>
+              <option value="me_h203_g1">ME L-3/T-2 Sec A (HUM 203, Group 1)</option>
+              <option value="me_h203_g2">ME L-3/T-2 Sec A (HUM 203, Group 2)</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-lg" onclick="loadTemplateAndLaunch()">⚡ Load Template &amp; Start</button>
+          </div>
+        </div>
+
+        <div class="wiz-or">— OR SETUP YOUR OWN —</div>
+
+        <div class="wiz-card">
+          <h4>✨ Setup Your Own Department / Subjects</h4>
+          <p>From CSE, EEE, CE, IPE, BBA, or another university? Enter your department name and class days, then add your own subjects.</p>
+          <div class="setup-grid" style="margin-bottom:0;">
+            <div>
+              <label class="setup-label">Department / Term Title</label>
+              <input type="text" id="setupTitleInput" class="modal-input" placeholder="e.g., CSE L-2/T-1 or EEE L-3/T-1">
+            </div>
+            <div>
+              <label class="setup-label">Class Days (Week Format)</label>
+              <select id="setupDaysInput" class="modal-input">
+                <option value="sat-wed">Sat – Wed (Sa, Su, Mo, Tu, We)</option>
+                <option value="sun-thu">Sun – Thu (Su, Mo, Tu, We, Th)</option>
+                <option value="mon-fri">Mon – Fri (Mo, Tu, We, Th, Fr)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="wiz-footer">
+          <button type="button" class="btn" onclick="closeSetupModal()">Skip for now</button>
+          <button type="button" class="btn btn-primary btn-lg" onclick="goSetupStep(2)">Setup My Own →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: SUBJECTS -->
+      <div id="wizStep2" class="hidden">
+        <div class="wiz-card" style="padding:16px 18px;">
+          <h4 style="margin-bottom:10px;">📚 Add Your Subjects (in <code style="color:var(--hw-text);">AB 123</code> format)</h4>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+            <div style="flex:1; min-width:140px;">
+              <label class="setup-label">Course Code</label>
+              <input type="text" id="newSubjCode" class="modal-input" placeholder="e.g., CSE 205" style="text-transform:uppercase;" onkeydown="if(event.key==='Enter') addNewSubjectRow()">
+            </div>
+            <div style="width:155px;">
+              <label class="setup-label">Type</label>
+              <select id="newSubjType" class="modal-input" onchange="toggleNewSubjCtFields()">
+                <option value="theory">Theory (has CTs)</option>
+                <option value="lab">Lab / Sessional</option>
+              </select>
+            </div>
+            <div style="flex:1.2; min-width:150px;">
+              <label class="setup-label">Teacher / Room (Optional)</label>
+              <input type="text" id="newSubjMeta" class="modal-input" placeholder="e.g., MAR / R#404" onkeydown="if(event.key==='Enter') addNewSubjectRow()">
+            </div>
+            <div id="newSubjCtGroup" style="display:inline-flex; gap:8px; align-items:flex-end;">
+              <div>
+                <label class="setup-label">CTs</label>
+                <input type="number" id="newSubjCtCount" class="modal-input" min="1" max="6" value="4" style="width:62px;">
+              </div>
+              <div>
+                <label class="setup-label">Best N</label>
+                <input type="number" id="newSubjBestN" class="modal-input" min="1" max="6" value="3" style="width:62px;">
+              </div>
+              <div>
+                <label class="setup-label">Max</label>
+                <input type="number" id="newSubjMax" class="modal-input" min="5" max="100" value="20" style="width:66px;">
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" style="padding:10px 16px;" onclick="addNewSubjectRow()">+ Add</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="max-height:290px; overflow-y:auto;">
+          <table class="subj-table">
+            <thead>
+              <tr>
+                <th style="width:120px;">Course Code</th>
+                <th style="width:135px;">Type</th>
+                <th>Default Teacher / Room</th>
+                <th style="width:68px;">CTs</th>
+                <th style="width:68px;">Best N</th>
+                <th style="width:68px;">Max</th>
+                <th style="width:52px;">Del</th>
+              </tr>
+            </thead>
+            <tbody id="setupSubjBody"></tbody>
+          </table>
+        </div>
+
+        <div class="wiz-footer">
+          <button type="button" class="btn" onclick="goSetupStep(1)">← Back</button>
+          <button type="button" class="btn btn-primary btn-lg" onclick="goSetupStep(3)">Next: Class Hours &amp; Details →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: CLASS HOURS & DETAILS -->
+      <div id="wizStep3" class="hidden">
+        <div class="wiz-card">
+          <h4>🎓 Term &amp; Target Details</h4>
+          <p>Optional details for your top bar and attendance calculations.</p>
+          <div class="setup-grid" style="margin-bottom:0;">
+            <div>
+              <label class="setup-label">Subtitle / Section / Room</label>
+              <input type="text" id="setupSubInput" class="modal-input" placeholder="e.g., Sec A • Room 404">
+            </div>
+            <div>
+              <label class="setup-label">Total Semester Weeks</label>
+              <input type="number" id="setupWeeksInput" class="modal-input" min="1" max="20" value="14">
+            </div>
+            <div>
+              <label class="setup-label">Attendance Target (%)</label>
+              <input type="number" id="setupTargetInput" class="modal-input" min="50" max="100" value="80">
+            </div>
+          </div>
+        </div>
+
+        <div class="wiz-card" style="margin-bottom:0;">
+          <h4>🕒 Class Hours / Bell Timings</h4>
+          <p>Pre-filled with standard 50-minute slots. Adjust if your university uses different class times.</p>
+          <div id="setupPeriodsGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px;"></div>
+        </div>
+
+        <div class="wiz-footer">
+          <button type="button" class="btn" onclick="goSetupStep(2)">← Back</button>
+          <button type="button" class="btn btn-success btn-lg" onclick="saveSetupModal()">✓ Finish &amp; Open Tracker</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD CLASS SLOT MODAL (ARRANGE MODE) -->
+  <div class="modal-backdrop" id="addSlotModal">
+    <div class="modal-box" style="max-width:430px;">
+      <div class="modal-head">
+        <h3 id="addSlotModalTitle">Add Class Block</h3>
+        <button class="btn" onclick="closeAddSlotModal()">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div>
+          <label class="setup-label">Select Subject</label>
+          <select id="addSlotSubjectSelect" class="modal-input" onchange="onSelectAddSlotSubject()"></select>
+        </div>
+        <div id="addSlotCustomCodeWrap" class="hidden">
+          <label class="setup-label">Custom Course Code (AB 123)</label>
+          <input type="text" id="addSlotCustomCode" class="modal-input" placeholder="e.g., EEE 269" style="text-transform:uppercase;">
+        </div>
+        <div>
+          <label class="setup-label">Teacher / Room</label>
+          <input type="text" id="addSlotMeta" class="modal-input" placeholder="e.g., MAR / R#ME 404">
+        </div>
+        <div>
+          <label class="setup-label">Duration (Periods)</label>
+          <select id="addSlotSpan" class="modal-input">
+            <option value="1">1 Period (Theory)</option>
+            <option value="3">3 Periods (Lab)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button class="btn" onclick="closeAddSlotModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveNewSlot()">Add Class</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLASS HOMEWORK MODAL -->
+  <div class="modal-backdrop" id="hwModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="hwModalTitle">Class Homework</h3>
+        <button class="btn" onclick="closeHwModal()">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+        <input type="text" id="modalHwInput" class="modal-input" placeholder="Enter homework, reading, or assignment..." onkeydown="if(event.key==='Enter') addModalHw()">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="date" id="modalHwDue" class="modal-input" style="width:auto;">
+          <select id="modalHwPriority" class="modal-input" style="width:auto;">
+            <option value="Normal">Normal Priority</option>
+            <option value="High">High Priority</option>
+          </select>
+          <button class="btn btn-primary" style="margin-left:auto;" onclick="addModalHw()">+ Add Homework</button>
+        </div>
+      </div>
+      <div id="hwModalList"></div>
+    </div>
+  </div>
+
+  <!-- EDIT TEACHER / META MODAL -->
+  <div class="modal-backdrop" id="teacherModal">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head">
+        <h3 id="teacherModalTitle">Edit Teacher / Slot Info</h3>
+        <button class="btn" onclick="closeTeacherModal()">✕</button>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="setup-label">Teacher Initials / Room / Info</label>
+        <input type="text" id="teacherModalInput" class="modal-input" placeholder="e.g., MAR (R#ME 404)" onkeydown="if(event.key==='Enter') saveTeacherEdit()">
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button class="btn btn-danger" onclick="resetTeacherEdit()">Reset to Subject Default</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" onclick="closeTeacherModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveTeacherEdit()">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE / LOCAL LOGIN MODAL -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Local Login & Profiles (This PC)</h3>
+        <button class="btn" onclick="closeProfileModal()">✕</button>
+      </div>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">
+        Switch or create a profile (e.g. your Student ID or Name). Each profile keeps its own subjects, routine, attendance, homework, and CT marks.
+      </p>
+      <div id="profileListContainer" style="margin-bottom:14px;"></div>
+      <div style="border-top:1px solid var(--border); padding-top:12px;">
+        <strong style="font-size:0.82rem;">Create New Profile / Login</strong>
+        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+          <input type="text" id="newProfileName" class="modal-input" placeholder="Name or Student ID" style="flex:1;">
+          <input type="password" id="newProfilePin" class="modal-input" placeholder="Optional PIN" style="width:120px;">
+          <button class="btn btn-primary" onclick="createProfile()">Create & Login</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMBEDDED PORTABLE BACKUP -->
+  <script id="embeddedBackup" type="application/json">null</script>
+
+<script>
+const STORAGE_KEY = "uni_academic_tracker_v3";
+const OLD_V2_KEY  = "me_l3t2_secA_app_v2";
+const LEGACY_KEY  = "me_l3t2_secA_tracker_v1";
+
+const DEFAULT_PERIODS = [
+  { id: 1, label: "1st", time: "8:00 - 8:50" },
+  { id: 2, label: "2nd", time: "9:00 - 9:50" },
+  { id: 3, label: "3rd", time: "10:00 - 10:50" },
+  { id: 4, label: "4th", time: "11:00 - 11:50" },
+  { id: 5, label: "5th", time: "12:00 - 12:50" },
+  { id: 6, label: "6th", time: "13:00 - 13:30" },
+  { id: "break", label: "Break", time: "1:30 - 2:00" },
+  { id: 7, label: "7th", time: "2:00 - 2:50" },
+  { id: 8, label: "8th", time: "3:00 - 3:50" },
+  { id: 9, label: "9th", time: "4:00 - 4:50" }
+];
+
+const DAY_PRESETS = {
+  "sat-wed": ["Sa", "Su", "Mo", "Tu", "We"],
+  "sun-thu": ["Su", "Mo", "Tu", "We", "Th"],
+  "mon-fri": ["Mo", "Tu", "We", "Th", "Fr"]
+};
+
+function makeDefaultCtDetail() {
+  return { date: "", syllabus: "", status: "Upcoming", notes: "" };
+}
+
+function makeCtEntry(count, max = 20, bestN = 3, oldEntry = null) {
+  const scores = Array.isArray(oldEntry?.scores) ? [...oldEntry.scores] : [];
+  while (scores.length < count) scores.push("");
+  const details = Array.isArray(oldEntry?.details)
+    ? oldEntry.details.map(d => ({ ...makeDefaultCtDetail(), ...d }))
+    : [];
+  while (details.length < count) details.push(makeDefaultCtDetail());
+  return {
+    scores: scores.slice(0, count),
+    max: Number(oldEntry?.max) || max,
+    bestN: Math.min(count, Number(oldEntry?.bestN) || bestN),
+    details: details.slice(0, count)
+  };
+}
+
+function buildMePresetSubjects(humChoice = "HUM 201", groupChoice = "Group 1") {
+  return [
+    { id: "s_me351", code: "ME 351",   type: "theory", defaultMeta: "MAR / MAM", ctCount: 5, bestN: 3, ctMax: 20 },
+    { id: "s_me323", code: "ME 323",   type: "theory", defaultMeta: "MA / TH",   ctCount: 4, bestN: 3, ctMax: 20 },
+    { id: "s_ipe381",code: "IPE 381",  type: "theory", defaultMeta: "",          ctCount: 4, bestN: 3, ctMax: 20 },
+    { id: "s_me307", code: "ME 307",   type: "theory", defaultMeta: "MZH / MAHM",ctCount: 4, bestN: 3, ctMax: 20 },
+    { id: "s_hum",   code: humChoice,  type: "theory", defaultMeta: "R#ME 404",  ctCount: 4, bestN: 3, ctMax: 20 },
+    { id: "s_me326", code: "ME 326",   type: "lab",    defaultMeta: "FM Lab, Ref. Lab | MM/MIK/SA/MHS", ctCount: 0, bestN: 0, ctMax: 20 },
+    { id: "s_me310", code: "ME 310",   type: "lab",    defaultMeta: groupChoice === "Group 1" ? "Grp 1 | R#ME 404 | AJ" : "Grp 2 | R#ME 404 | MSA", ctCount: 0, bestN: 0, ctMax: 20 },
+    { id: "s_me352", code: "ME 352",   type: "lab",    defaultMeta: groupChoice === "Group 1" ? "Grp 1 | R#ME 405 | ARMA/DJR" : "Grp 2 | R#ME 405 | ARMA/AM", ctCount: 0, bestN: 0, ctMax: 20 },
+    { id: "s_ipe382",code: "IPE 382",  type: "lab",    defaultMeta: "Metrology Lab (IPE 604)", ctCount: 0, bestN: 0, ctMax: 20 }
+  ];
+}
+
+function buildMePresetSchedule(humChoice = "HUM 201", groupChoice = "Group 1") {
+  return {
+    Sa: {
+      1: { code: "ME 351", meta: "MAR", span: 1 },
+      2: { code: "ME 323", meta: "MA", span: 1 },
+      3: { code: "IPE 381", meta: "", span: 1 },
+      4: { code: "ME 323", meta: "TH", span: 1 },
+      5: { code: "ME 307", meta: "MAHM", span: 1 }
+    },
+    Su: {
+      1: humChoice === "HUM 201"
+        ? { code: "HUM 201", meta: "R#ME 404, 405", span: 1 }
+        : { code: "HUM 203", meta: "R#ME 406, 219", span: 1 },
+      3: { code: "ME 351", meta: "MAM", span: 1 },
+      5: { code: "IPE 381", meta: "", span: 1 },
+      7: { code: "ME 326", meta: "FM Lab, Ref. Lab | MM/MIK/SA/MHS", span: 3, isLab: true }
+    },
+    Mo: {
+      3: { code: "ME 323", meta: "MA", span: 1 },
+      5: { code: "ME 307", meta: "MZH", span: 1 },
+      7: groupChoice === "Group 1"
+        ? { code: "ME 310", meta: "Grp 1 | R#ME 404 | AJ", span: 3, isLab: true }
+        : { code: "ME 352", meta: "Grp 2 | R#ME 405 | ARMA/AM", span: 3, isLab: true }
+    },
+    Tu: {
+      2: humChoice === "HUM 201"
+        ? { code: "HUM 201", meta: "R#ME 404, 405", span: 1 }
+        : { code: "HUM 203", meta: "R#ME 406, 512", span: 1 },
+      5: { code: "ME 351", meta: "MAM", span: 1 },
+      7: { code: "IPE 382", meta: "Metrology Lab (IPE 604)", span: 3, isLab: true }
+    },
+    We: {
+      1: { code: "ME 351", meta: "MAR", span: 1 },
+      2: humChoice === "HUM 201"
+        ? { code: "HUM 201", meta: "R#ME 404, 405", span: 1 }
+        : { code: "HUM 203", meta: "R#ME 406, 219", span: 1 },
+      3: { code: "ME 307", meta: "MZH", span: 1 },
+      4: { code: "IPE 381", meta: "", span: 1 },
+      7: groupChoice === "Group 1"
+        ? { code: "ME 352", meta: "Grp 1 | R#ME 405 | ARMA/DJR", span: 3, isLab: true }
+        : { code: "ME 310", meta: "Grp 2 | R#ME 404 | MSA", span: 3, isLab: true }
+    }
+  };
+}
+
+function makeDefaultProfile() {
+  return {
+    setupDone: false,
+    title: "Uni Routine, Attendance & CT Tracker",
+    subtitle: "Customize your subjects & routine",
+    theme: "dark",
+    activeTab: "routine",
+    dayPreset: "sat-wed",
+    periods: JSON.parse(JSON.stringify(DEFAULT_PERIODS)),
+    targetAtt: 80,
+    totalWeeks: 14,
+    currentWeek: 1,
+    targetCtPct: 80,
+    subjects: [],
+    baseSchedule: {},
+    weekSchedules: {},
+    attendance: {},
+    ct: {},
+    tasks: []
+  };
+}
+
+function normalizeProfile(p) {
+  const base = makeDefaultProfile();
+  const isLegacyV2 = p && !Array.isArray(p.subjects) && (p.humChoice || p.ct?.["ME 351"]);
+
+  let merged;
+  if (isLegacyV2) {
+    const hum = p.humChoice || "HUM 201";
+    const grp = p.groupChoice || "Group 1";
+    const baseSched = buildMePresetSchedule(hum, grp);
+    if (p.teacherOverrides) {
+      for (const d of Object.keys(baseSched)) {
+        for (const per of Object.keys(baseSched[d])) {
+          const slot = baseSched[d][per];
+          const tKey = `${d}_${per}_${slot.code}`;
+          if (Object.prototype.hasOwnProperty.call(p.teacherOverrides, tKey)) {
+            slot.meta = p.teacherOverrides[tKey];
+          }
+        }
+      }
+    }
+    const migratedCt = { ...(p.ct || {}) };
+    if (migratedCt["HUM"] && !migratedCt[hum]) {
+      migratedCt[hum] = migratedCt["HUM"];
+      delete migratedCt["HUM"];
+    }
+    merged = {
+      ...base,
+      ...p,
+      setupDone: true,
+      title: `ME L-3/T-2 (Sec A) — Academic Tracker`,
+      subtitle: `Term: July 2026 • ${hum} • ${grp}`,
+      subjects: buildMePresetSubjects(hum, grp),
+      baseSchedule: baseSched,
+      ct: migratedCt
+    };
+  } else {
+    merged = {
+      ...base,
+      ...p,
+      setupDone: p?.setupDone ?? (Array.isArray(p?.subjects) && p.subjects.length > 0),
+      theme: p?.theme === "light" ? "light" : "dark",
+      activeTab: ["routine", "tasks", "attendance", "ct"].includes(p?.activeTab) ? p.activeTab : "routine",
+      dayPreset: DAY_PRESETS[p?.dayPreset] ? p.dayPreset : "sat-wed",
+      periods: Array.isArray(p?.periods) && p.periods.length === 10 ? p.periods : JSON.parse(JSON.stringify(DEFAULT_PERIODS)),
+      subjects: Array.isArray(p?.subjects) ? p.subjects : [],
+      baseSchedule: p?.baseSchedule || {},
+      weekSchedules: p?.weekSchedules || {},
+      attendance: p?.attendance || {},
+      ct: p?.ct || {},
+      tasks: Array.isArray(p?.tasks) ? p.tasks : []
+    };
+  }
+
+  for (const s of merged.subjects) {
+    if (s.type === "theory") {
+      const cnt = Math.max(1, Math.min(6, Number(s.ctCount) || 4));
+      merged.ct[s.code] = makeCtEntry(cnt, Number(s.ctMax) || 20, Number(s.bestN) || Math.min(3, cnt), merged.ct[s.code]);
+    }
+  }
+  return merged;
+}
+
+function loadAppData() {
+  let local = null;
+  for (const key of [STORAGE_KEY, OLD_V2_KEY]) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) { local = JSON.parse(raw); break; }
+    } catch {}
+  }
+
+  let embedded = null;
+  try {
+    const embRaw = document.getElementById("embeddedBackup")?.textContent?.trim();
+    if (embRaw && embRaw !== "null") embedded = JSON.parse(embRaw);
+  } catch {}
+
+  let chosen = null;
+  if (embedded && (!local || (embedded.savedAt || 0) > (local.savedAt || 0))) {
+    chosen = embedded;
+  } else if (local) {
+    chosen = local;
+  }
+
+  if (!chosen) {
+    try {
+      const v1Raw = localStorage.getItem(LEGACY_KEY);
+      if (v1Raw) {
+        const v1 = JSON.parse(v1Raw);
+        chosen = {
+          savedAt: Date.now(),
+          activeProfile: "Default",
+          pins: {},
+          profiles: { "Default": normalizeProfile(v1) }
+        };
+      }
+    } catch {}
+  }
+
+  if (!chosen || !chosen.profiles || Object.keys(chosen.profiles).length === 0) {
+    chosen = {
+      savedAt: Date.now(),
+      activeProfile: "Default",
+      pins: {},
+      profiles: { "Default": makeDefaultProfile() }
+    };
+  }
+
+  for (const name of Object.keys(chosen.profiles)) {
+    chosen.profiles[name] = normalizeProfile(chosen.profiles[name]);
+  }
+  if (!chosen.profiles[chosen.activeProfile]) {
+    chosen.activeProfile = Object.keys(chosen.profiles)[0];
+  }
+  chosen.pins = chosen.pins || {};
+  return chosen;
+}
+
+let appData = loadAppData();
+let state = appData.profiles[appData.activeProfile];
+let activeModalCtx = null;
+let activeTeacherCtx = null;
+let addSlotCtx = null;
+let arrangeMode = false;
+let dragSource = null;
+let toastTimer = null;
+let tempSetupSubjects = [];
+let setupStep = 1;
+let usingPywebview = false;
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function saveState() {
+  appData.savedAt = Date.now();
+  appData.profiles[appData.activeProfile] = state;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+}
+
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getDays() {
+  return DAY_PRESETS[state.dayPreset] || DAY_PRESETS["sat-wed"];
+}
+
+function getPeriods() {
+  return state.periods || DEFAULT_PERIODS;
+}
+
+function cloneObj(o) {
+  return JSON.parse(JSON.stringify(o || {}));
+}
+
+function getScheduleForWeek(week) {
+  const custom = state.weekSchedules?.[String(week)];
+  return custom || state.baseSchedule || {};
+}
+
+function ensureWeekSchedule(week) {
+  const k = String(week);
+  if (!state.weekSchedules) state.weekSchedules = {};
+  if (!state.weekSchedules[k]) {
+    state.weekSchedules[k] = cloneObj(state.baseSchedule || {});
+  }
+  for (const d of getDays()) {
+    if (!state.weekSchedules[k][d]) state.weekSchedules[k][d] = {};
+  }
+  return state.weekSchedules[k];
+}
+
+function getArrangeTargetWeeks() {
+  const scope = document.getElementById("arrangeScope")?.value || (state.currentWeek > 1 ? "forward" : "all");
+  const list = [];
+  if (scope === "single") {
+    list.push(state.currentWeek);
+  } else if (scope === "forward") {
+    for (let w = state.currentWeek; w <= state.totalWeeks; w++) list.push(w);
+  } else {
+    for (let w = 1; w <= state.totalWeeks; w++) list.push(w);
+  }
+  return list;
+}
+
+function getSlotKey(day, periodId) { return `${day}_${periodId}`; }
+function getCellStatus(week, day, periodId) { return state.attendance?.[week]?.[getSlotKey(day, periodId)] || ""; }
+
+function setCellStatus(week, day, periodId, val) {
+  if (!state.attendance[week]) state.attendance[week] = {};
+  if (!val) delete state.attendance[week][getSlotKey(day, periodId)];
+  else state.attendance[week][getSlotKey(day, periodId)] = val;
+  saveState();
+}
+
+function getCourseList() {
+  const set = new Set((state.subjects || []).map(s => s.code));
+  const days = getDays();
+  for (let w = 1; w <= state.totalWeeks; w++) {
+    const sched = getScheduleForWeek(w);
+    for (const d of days) {
+      for (const p of Object.keys(sched[d] || {})) {
+        if (sched[d][p]?.code) set.add(sched[d][p].code);
+      }
+    }
+  }
+  return Array.from(set);
+}
+
+function getWeeklySlotsForCourse(courseCode, week) {
+  const sched = getScheduleForWeek(week);
+  const days = getDays();
+  let count = 0;
+  for (const d of days) {
+    for (const p of Object.keys(sched[d] || {})) {
+      if (sched[d][p].code === courseCode) count++;
+    }
+  }
+  return count;
+}
+
+function getCellTasks(week, day, periodId) {
+  return state.tasks.filter(t => t.week === week && t.day === day && String(t.periodId) === String(periodId));
+}
+
+function isRoutineEmpty() {
+  const sched = getScheduleForWeek(state.currentWeek);
+  for (const d of getDays()) {
+    if (Object.keys(sched[d] || {}).length > 0) return false;
+  }
+  return true;
+}
+
+// ==================== ROUTINE MOVEMENT ENGINE ====================
+function getDayOccupancy(sched, day) {
+  const occ = {};
+  for (const pStr of Object.keys(sched[day] || {})) {
+    const startP = Number(pStr);
+    const span = sched[day][pStr].span || 1;
+    for (let k = startP; k < startP + span; k++) occ[k] = startP;
+  }
+  return occ;
+}
+
+function isValidStartForSpan(startP, span) {
+  if (startP < 1 || startP + span - 1 > 9) return false;
+  if (startP <= 6 && startP + span - 1 >= 7) return false;
+  return true;
+}
+
+function moveOrSwapInSchedObj(sched, fromDay, fromP, toDay, toP, weekForData = null) {
+  if (!sched[fromDay]) sched[fromDay] = {};
+  if (!sched[toDay]) sched[toDay] = {};
+  const srcSlot = sched[fromDay][fromP];
+  if (!srcSlot) return { ok: false, reason: "Source slot not found." };
+
+  const srcSpan = srcSlot.span || 1;
+  if (!isValidStartForSpan(toP, srcSpan)) {
+    return { ok: false, reason: srcSpan > 1 ? "3-period Lab cannot cross Break or end past 9th period." : "Out of bounds." };
+  }
+
+  const occ = getDayOccupancy(sched, toDay);
+  const blockers = new Set();
+  for (let p = toP; p < toP + srcSpan; p++) {
+    if (occ[p] !== undefined) {
+      if (toDay === fromDay && occ[p] === fromP) continue;
+      blockers.add(occ[p]);
+    }
+  }
+
+  if (blockers.size === 0) {
+    delete sched[fromDay][fromP];
+    sched[toDay][toP] = srcSlot;
+
+    if (weekForData !== null) {
+      const oldAtt = getCellStatus(weekForData, fromDay, fromP);
+      if (oldAtt) {
+        if (!state.attendance[weekForData]) state.attendance[weekForData] = {};
+        delete state.attendance[weekForData][getSlotKey(fromDay, fromP)];
+        state.attendance[weekForData][getSlotKey(toDay, toP)] = oldAtt;
+      }
+      state.tasks.forEach(t => {
+        if (t.week === weekForData && t.day === fromDay && Number(t.periodId) === fromP) {
+          t.day = toDay; t.periodId = toP;
+        }
+      });
+    }
+    return { ok: true, mode: "moved" };
+  }
+
+  if (blockers.size === 1) {
+    const targetStartP = Array.from(blockers)[0];
+    const tgtSlot = sched[toDay][targetStartP];
+    const tgtSpan = tgtSlot.span || 1;
+    if (targetStartP !== toP || tgtSpan !== srcSpan) {
+      return { ok: false, reason: "Cannot swap a 1-period class with a 3-period Lab. Move the Lab to an empty slot first." };
+    }
+    sched[toDay][toP] = srcSlot;
+    sched[fromDay][fromP] = tgtSlot;
+
+    if (weekForData !== null) {
+      const attA = getCellStatus(weekForData, fromDay, fromP);
+      const attB = getCellStatus(weekForData, toDay, toP);
+      if (!state.attendance[weekForData]) state.attendance[weekForData] = {};
+      if (attB) state.attendance[weekForData][getSlotKey(fromDay, fromP)] = attB;
+      else delete state.attendance[weekForData][getSlotKey(fromDay, fromP)];
+      if (attA) state.attendance[weekForData][getSlotKey(toDay, toP)] = attA;
+      else delete state.attendance[weekForData][getSlotKey(toDay, toP)];
+
+      state.tasks.forEach(t => {
+        if (t.week === weekForData) {
+          if (t.day === fromDay && Number(t.periodId) === fromP) { t.day = toDay; t.periodId = toP; }
+          else if (t.day === toDay && Number(t.periodId) === toP) { t.day = fromDay; t.periodId = fromP; }
+        }
+      });
+    }
+    return { ok: true, mode: "swapped" };
+  }
+
+  return { ok: false, reason: "Target area overlaps multiple classes." };
+}
+
+function applyMoveAcrossScope(fromDay, fromP, toDay, toP) {
+  const scope = document.getElementById("arrangeScope")?.value || (state.currentWeek > 1 ? "forward" : "all");
+  const targetWeeks = getArrangeTargetWeeks();
+
+  const curWs = ensureWeekSchedule(state.currentWeek);
+  const test = moveOrSwapInSchedObj(curWs, fromDay, fromP, toDay, toP, state.currentWeek);
+  if (!test.ok) {
+    showToast(test.reason);
+    return;
+  }
+
+  for (const w of targetWeeks) {
+    if (w === state.currentWeek) continue;
+    const ws = ensureWeekSchedule(w);
+    moveOrSwapInSchedObj(ws, fromDay, fromP, toDay, toP, w);
+  }
+  if (scope === "all") {
+    if (!state.baseSchedule) state.baseSchedule = {};
+    moveOrSwapInSchedObj(state.baseSchedule, fromDay, fromP, toDay, toP, null);
+  }
+  saveState();
+  renderAll();
+  showToast(`Class ${test.mode} (${targetWeeks.length > 1 ? `W${targetWeeks[0]}–W${targetWeeks[targetWeeks.length-1]}` : `W${state.currentWeek}`})`);
+}
+
+window.moveSlotStep = function(day, periodId, dDay, dPeriod) {
+  const days = getDays();
+  const dayIdx = days.indexOf(day);
+  const newDayIdx = dayIdx + dDay;
+  if (newDayIdx < 0 || newDayIdx >= days.length) {
+    showToast("Already at top/bottom day.");
+    return;
+  }
+  const toDay = days[newDayIdx];
+  const sched = getScheduleForWeek(state.currentWeek);
+  const slot = sched[day]?.[periodId];
+  const span = slot?.span || 1;
+
+  let toP = periodId + dPeriod;
+  if (dPeriod !== 0 && span === 3) {
+    if (dPeriod > 0 && periodId <= 4) toP = periodId === 1 ? 4 : 7;
+    else if (dPeriod < 0 && periodId >= 4) toP = periodId === 7 ? 4 : 1;
+  }
+  applyMoveAcrossScope(day, periodId, toDay, toP);
+};
+
+window.handleDropOnCell = function(e, toDay, toP) {
+  e.preventDefault();
+  document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over"));
+  if (!dragSource) return;
+  const { day: fromDay, periodId: fromP } = dragSource;
+  dragSource = null;
+  if (fromDay === toDay && fromP === toP) return;
+  applyMoveAcrossScope(fromDay, fromP, toDay, toP);
+};
+
+window.removeRoutineSlot = function(day, periodId) {
+  const sched = getScheduleForWeek(state.currentWeek);
+  const slot = sched[day]?.[periodId];
+  if (!slot) return;
+  const scope = document.getElementById("arrangeScope")?.value || "forward";
+  const targetWeeks = getArrangeTargetWeeks();
+  const label = targetWeeks.length > 1 ? `Weeks ${targetWeeks[0]}–${targetWeeks[targetWeeks.length-1]}` : `Week ${state.currentWeek}`;
+  if (!confirm(`Remove ${slot.code} from ${day} (Period ${periodId}) for ${label}?`)) return;
+
+  for (const w of targetWeeks) {
+    const ws = ensureWeekSchedule(w);
+    if (ws[day]?.[periodId]) delete ws[day][periodId];
+    if (state.attendance?.[w]) delete state.attendance[w][getSlotKey(day, periodId)];
+  }
+  if (scope === "all" && state.baseSchedule?.[day]?.[periodId]) {
+    delete state.baseSchedule[day][periodId];
+  }
+  saveState();
+  renderAll();
+  showToast(`Removed ${slot.code} (${label})`);
+};
+
+// Add Slot Modal
+window.openAddSlotModal = function(day, periodId) {
+  addSlotCtx = { day, periodId };
+  const pLabel = getPeriods().find(p => p.id === periodId)?.label || periodId;
+  document.getElementById("addSlotModalTitle").textContent = `Add Class — ${day} (${pLabel} Period)`;
+
+  const sel = document.getElementById("addSlotSubjectSelect");
+  let opts = (state.subjects || []).map((s, idx) =>
+    `<option value="${idx}">${esc(s.code)} (${s.type === "lab" ? "Lab" : "Theory"})</option>`
+  ).join("");
+  opts += `<option value="custom">-- Custom / Other Course --</option>`;
+  sel.innerHTML = opts;
+
+  if ((state.subjects || []).length > 0) {
+    sel.value = "0";
+    onSelectAddSlotSubject();
+  } else {
+    sel.value = "custom";
+    onSelectAddSlotSubject();
+    document.getElementById("addSlotSpan").value = periodId >= 7 ? "3" : "1";
+  }
+
+  document.getElementById("addSlotModal").classList.add("open");
+};
+
+window.onSelectAddSlotSubject = function() {
+  const val = document.getElementById("addSlotSubjectSelect").value;
+  const customWrap = document.getElementById("addSlotCustomCodeWrap");
+  if (val === "custom") {
+    customWrap.classList.remove("hidden");
+    document.getElementById("addSlotCustomCode").value = "";
+    document.getElementById("addSlotMeta").value = "";
+  } else {
+    customWrap.classList.add("hidden");
+    const s = state.subjects[Number(val)];
+    if (s) {
+      document.getElementById("addSlotMeta").value = s.defaultMeta || "";
+      document.getElementById("addSlotSpan").value = s.type === "lab" ? "3" : "1";
+    }
+  }
+};
+
+window.closeAddSlotModal = function() {
+  document.getElementById("addSlotModal").classList.remove("open");
+  addSlotCtx = null;
+};
+
+window.saveNewSlot = function() {
+  if (!addSlotCtx) return;
+  const selVal = document.getElementById("addSlotSubjectSelect").value;
+  let code = "";
+  if (selVal === "custom") {
+    code = document.getElementById("addSlotCustomCode").value.trim().toUpperCase();
+  } else {
+    code = state.subjects[Number(selVal)]?.code || "";
+  }
+  if (!code) { showToast("Choose or enter a course code."); return; }
+
+  const meta = document.getElementById("addSlotMeta").value.trim();
+  const span = Number(document.getElementById("addSlotSpan").value) || 1;
+  const { day, periodId } = addSlotCtx;
+
+  if (!isValidStartForSpan(periodId, span)) {
+    showToast("A 3-period Lab cannot cross Break or exceed 9th period.");
+    return;
+  }
+
+  const curSched = getScheduleForWeek(state.currentWeek);
+  const occ = getDayOccupancy(curSched, day);
+  for (let p = periodId; p < periodId + span; p++) {
+    if (occ[p] !== undefined) {
+      showToast("Target periods overlap an existing class.");
+      return;
+    }
+  }
+
+  const scope = document.getElementById("arrangeScope")?.value || (state.currentWeek > 1 ? "forward" : "all");
+  const targetWeeks = getArrangeTargetWeeks();
+  const newSlot = { code, meta, span, isLab: span > 1 };
+
+  for (const w of targetWeeks) {
+    const ws = ensureWeekSchedule(w);
+    const wOcc = getDayOccupancy(ws, day);
+    let clear = true;
+    for (let p = periodId; p < periodId + span; p++) {
+      if (wOcc[p] !== undefined) { clear = false; break; }
+    }
+    if (clear) ws[day][periodId] = cloneObj(newSlot);
+  }
+  if (scope === "all") {
+    if (!state.baseSchedule[day]) state.baseSchedule[day] = {};
+    state.baseSchedule[day][periodId] = cloneObj(newSlot);
+  }
+
+  saveState();
+  closeAddSlotModal();
+  renderAll();
+  showToast(`Added ${code} to ${day}`);
+};
+
+window.toggleArrangeMode = function() {
+  arrangeMode = !arrangeMode;
+  const btn = document.getElementById("arrangeBtn");
+  const bar = document.getElementById("arrangeBar");
+  btn.textContent = arrangeMode ? "🔀 Arrange Routine: ON" : "🔀 Arrange Routine: OFF";
+  btn.classList.toggle("btn-warn", arrangeMode);
+  bar.classList.toggle("hidden", !arrangeMode);
+
+  const scopeSel = document.getElementById("arrangeScope");
+  if (arrangeMode && scopeSel) {
+    scopeSel.value = state.currentWeek > 1 ? "forward" : "all";
+  }
+  renderRoutine();
+};
+
+window.resetRoutineScope = function() {
+  const targetWeeks = getArrangeTargetWeeks();
+  const label = targetWeeks.length > 1 ? `Weeks ${targetWeeks[0]}–${targetWeeks[targetWeeks.length-1]}` : `Week ${state.currentWeek}`;
+  if (!confirm(`Reset routine layout back to Base Routine for ${label}?`)) return;
+  for (const w of targetWeeks) {
+    if (state.weekSchedules) delete state.weekSchedules[String(w)];
+  }
+  saveState();
+  renderAll();
+  showToast(`Reset routine for ${label}`);
+};
+
+// ==================== SPACIOUS 3-STEP SETUP WIZARD ====================
+window.openSetupModal = function() {
+  document.getElementById("setupTitleInput").value = state.title === "Uni Routine, Attendance & CT Tracker" ? "" : (state.title || "");
+  document.getElementById("setupSubInput").value = state.subtitle === "Customize your subjects & routine" ? "" : (state.subtitle || "");
+  document.getElementById("setupDaysInput").value = state.dayPreset || "sat-wed";
+  document.getElementById("setupWeeksInput").value = state.totalWeeks || 14;
+  document.getElementById("setupTargetInput").value = state.targetAtt || 80;
+  tempSetupSubjects = cloneObj(state.subjects || []).map(s => ({ ...s, origCode: s.code }));
+  renderSetupSubjectsTable();
+  renderSetupPeriods();
+  setupStep = state.setupDone ? 2 : 1;
+  renderSetupStep();
+  document.getElementById("setupModal").classList.add("open");
+};
+
+window.closeSetupModal = function() {
+  document.getElementById("setupModal").classList.remove("open");
+};
+
+window.goSetupStep = function(step) {
+  setupStep = step;
+  renderSetupStep();
+};
+
+function renderSetupStep() {
+  document.querySelectorAll(".wiz-step-pill").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.step) === setupStep);
+  });
+  [1, 2, 3].forEach(n => {
+    document.getElementById(`wizStep${n}`).classList.toggle("hidden", n !== setupStep);
+  });
+}
+
+window.loadTemplateAndLaunch = function() {
+  const val = document.getElementById("presetSelect").value;
+  const map = {
+    me_h201_g1: ["HUM 201", "Group 1"],
+    me_h201_g2: ["HUM 201", "Group 2"],
+    me_h203_g1: ["HUM 203", "Group 1"],
+    me_h203_g2: ["HUM 203", "Group 2"]
+  };
+  const [hum, grp] = map[val];
+  if (state.setupDone && !confirm(`Replace current subjects & base routine with ME L-3/T-2 (${hum}, ${grp})?`)) return;
+
+  state.title = "ME L-3/T-2 (Sec A) — Academic Tracker";
+  state.subtitle = `Term: July 2026 • ${hum} • ${grp}`;
+  state.dayPreset = "sat-wed";
+  state.subjects = buildMePresetSubjects(hum, grp);
+  state.baseSchedule = buildMePresetSchedule(hum, grp);
+  state.weekSchedules = {};
+  for (const s of state.subjects) {
+    if (s.type === "theory") {
+      state.ct[s.code] = makeCtEntry(s.ctCount, s.ctMax, s.bestN, state.ct[s.code]);
+    }
+  }
+  state.setupDone = true;
+  saveState();
+  closeSetupModal();
+  renderAll();
+  showToast(`Loaded ME L-3/T-2 (${hum}, ${grp})!`);
+};
+
+window.toggleNewSubjCtFields = function() {
+  const isTheory = document.getElementById("newSubjType").value === "theory";
+  document.getElementById("newSubjCtGroup").style.display = isTheory ? "inline-flex" : "none";
+};
+
+function renderSetupSubjectsTable() {
+  const tbody = document.getElementById("setupSubjBody");
+  if (tempSetupSubjects.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:18px;">No subjects added yet. Enter a course code above (e.g. <strong>CSE 205</strong>) and click <strong>+ Add</strong>.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = tempSetupSubjects.map((s, idx) => `
+    <tr>
+      <td><input type="text" class="modal-input" style="text-transform:uppercase; font-weight:700;" value="${esc(s.code)}" onchange="tempSetupSubjects[${idx}].code = this.value.trim().toUpperCase()"></td>
+      <td>
+        <select class="modal-input" onchange="tempSetupSubjects[${idx}].type = this.value; renderSetupSubjectsTable()">
+          <option value="theory" ${s.type === "theory" ? "selected" : ""}>Theory (CTs)</option>
+          <option value="lab" ${s.type === "lab" ? "selected" : ""}>Lab (No CT)</option>
+        </select>
+      </td>
+      <td><input type="text" class="modal-input" value="${esc(s.defaultMeta || "")}" placeholder="Teacher / Room" onchange="tempSetupSubjects[${idx}].defaultMeta = this.value.trim()"></td>
+      <td>${s.type === "theory" ? `<input type="number" class="modal-input" min="1" max="6" value="${s.ctCount || 4}" onchange="tempSetupSubjects[${idx}].ctCount = Math.max(1, Math.min(6, Number(this.value)||4))">` : `<span style="color:var(--dim);">—</span>`}</td>
+      <td>${s.type === "theory" ? `<input type="number" class="modal-input" min="1" max="6" value="${s.bestN || 3}" onchange="tempSetupSubjects[${idx}].bestN = Math.max(1, Math.min(6, Number(this.value)||3))">` : `<span style="color:var(--dim);">—</span>`}</td>
+      <td>${s.type === "theory" ? `<input type="number" class="modal-input" min="5" max="100" value="${s.ctMax || 20}" onchange="tempSetupSubjects[${idx}].ctMax = Math.max(5, Number(this.value)||20)">` : `<span style="color:var(--dim);">—</span>`}</td>
+      <td style="text-align:center;"><button class="btn btn-danger" style="padding:4px 8px;" onclick="tempSetupSubjects.splice(${idx}, 1); renderSetupSubjectsTable()">✕</button></td>
+    </tr>
+  `).join("");
+}
+
+window.addNewSubjectRow = function() {
+  const codeEl = document.getElementById("newSubjCode");
+  const code = codeEl.value.trim().toUpperCase();
+  if (!code) { showToast("Enter a course code (e.g. CSE 205)."); codeEl.focus(); return; }
+  if (tempSetupSubjects.some(s => s.code === code)) { showToast(`${code} is already in the list.`); return; }
+
+  const type = document.getElementById("newSubjType").value;
+  const defaultMeta = document.getElementById("newSubjMeta").value.trim();
+  const ctCount = Math.max(1, Math.min(6, Number(document.getElementById("newSubjCtCount").value) || 4));
+  const bestN = Math.min(ctCount, Math.max(1, Number(document.getElementById("newSubjBestN").value) || 3));
+  const ctMax = Math.max(5, Number(document.getElementById("newSubjMax").value) || 20);
+
+  tempSetupSubjects.push({
+    id: "subj_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+    code, type, defaultMeta,
+    ctCount: type === "theory" ? ctCount : 0,
+    bestN: type === "theory" ? bestN : 0,
+    ctMax
+  });
+
+  codeEl.value = "";
+  document.getElementById("newSubjMeta").value = "";
+  renderSetupSubjectsTable();
+  codeEl.focus();
+};
+
+function renderSetupPeriods() {
+  const grid = document.getElementById("setupPeriodsGrid");
+  grid.innerHTML = getPeriods().map((p, idx) => `
+    <div>
+      <label class="setup-label">${esc(p.label)} ${p.id === "break" ? "(Break)" : "Period"}</label>
+      <input type="text" class="modal-input" id="setupPeriodTime_${idx}" value="${esc(p.time)}">
+    </div>
+  `).join("");
+}
+
+function renameCodeAcrossState(oldCode, newCode) {
+  if (!oldCode || oldCode === newCode) return;
+  const renameInSched = (sched) => {
+    for (const d of Object.keys(sched || {})) {
+      for (const p of Object.keys(sched[d] || {})) {
+        if (sched[d][p].code === oldCode) sched[d][p].code = newCode;
+      }
+    }
+  };
+  renameInSched(state.baseSchedule);
+  for (const w of Object.keys(state.weekSchedules || {})) renameInSched(state.weekSchedules[w]);
+  state.tasks.forEach(t => { if (t.course === oldCode) t.course = newCode; });
+  if (state.ct[oldCode] && !state.ct[newCode]) {
+    state.ct[newCode] = state.ct[oldCode];
+    delete state.ct[oldCode];
+  }
+}
+
+window.saveSetupModal = function() {
+  state.title = document.getElementById("setupTitleInput").value.trim() || "Uni Routine, Attendance & CT Tracker";
+  state.subtitle = document.getElementById("setupSubInput").value.trim() || "Custom Schedule";
+  state.dayPreset = document.getElementById("setupDaysInput").value || "sat-wed";
+  state.totalWeeks = Math.min(20, Math.max(1, Number(document.getElementById("setupWeeksInput").value) || 14));
+  state.targetAtt = Math.min(100, Math.max(50, Number(document.getElementById("setupTargetInput").value) || 80));
+  if (state.currentWeek > state.totalWeeks) state.currentWeek = state.totalWeeks;
+
+  const periods = getPeriods();
+  periods.forEach((p, idx) => {
+    const inp = document.getElementById(`setupPeriodTime_${idx}`);
+    if (inp && inp.value.trim()) p.time = inp.value.trim();
+  });
+  state.periods = periods;
+
+  const cleaned = [];
+  const seen = new Set();
+  for (const s of tempSetupSubjects) {
+    const code = (s.code || "").trim().toUpperCase();
+    if (!code || seen.has(code)) continue;
+    seen.add(code);
+    if (s.origCode && s.origCode !== code) renameCodeAcrossState(s.origCode, code);
+    const cnt = s.type === "theory" ? Math.max(1, Math.min(6, Number(s.ctCount) || 4)) : 0;
+    const bestN = s.type === "theory" ? Math.min(cnt, Math.max(1, Number(s.bestN) || 3)) : 0;
+    const ctMax = Math.max(5, Number(s.ctMax) || 20);
+
+    cleaned.push({
+      id: s.id || ("subj_" + Date.now()),
+      code,
+      type: s.type === "lab" ? "lab" : "theory",
+      defaultMeta: s.defaultMeta || "",
+      ctCount: cnt,
+      bestN,
+      ctMax
+    });
+
+    if (s.type === "theory") {
+      state.ct[code] = makeCtEntry(cnt, ctMax, bestN, state.ct[code]);
+    }
+  }
+
+  state.subjects = cleaned;
+  state.setupDone = true;
+  saveState();
+  closeSetupModal();
+  renderAll();
+  showToast("Setup saved! Use Arrange Routine to place classes.");
+};
+
+// ==================== THEME & TABS ====================
+window.toggleTheme = function() {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  saveState();
+  applyTheme();
+};
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", state.theme || "dark");
+  document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️ Light" : "🌙 Dark";
+}
+
+window.switchTab = function(tabName) {
+  state.activeTab = tabName;
+  saveState();
+  applyActiveTab();
+};
+
+function applyActiveTab() {
+  const tab = state.activeTab || "routine";
+  document.querySelectorAll(".nav-tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === tab);
+  });
+  ["routine", "tasks", "attendance", "ct"].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+  });
+}
+
+function syncTopControls() {
+  applyTheme();
+  applyActiveTab();
+  document.getElementById("appHeaderTitle").textContent = state.title || "Uni Routine, Attendance & CT Tracker";
+  if (!usingPywebview) {
+    document.querySelector(".topbar .sub").textContent = `${state.subtitle || "Custom Schedule"} • Auto-Saved in Browser`;
+  }
+  document.getElementById("activeProfileBadge").textContent = appData.activeProfile;
+  document.getElementById("targetAttInput").value = state.targetAtt;
+  document.getElementById("targetTitleDisplay").textContent = state.targetAtt;
+  document.getElementById("chartTargetLbl").textContent = state.targetAtt;
+  document.getElementById("totalWeeksInput").value = state.totalWeeks;
+  document.getElementById("targetCtPct").value = state.targetCtPct;
+  document.getElementById("badgeRoutine").textContent = `W${state.currentWeek}`;
+
+  document.querySelectorAll("#targetPills .target-pill").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.textContent.replace("%", "")) === Number(state.targetAtt));
+  });
+
+  const courses = getCourseList();
+  const qCourse = document.getElementById("quickTaskCourse");
+  const fCourse = document.getElementById("filterTaskCourse");
+  const prevF = fCourse.value || "all";
+
+  qCourse.innerHTML = courses.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("") + `<option value="General">General</option>`;
+  fCourse.innerHTML = `<option value="all">All Courses</option>` + courses.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("") + `<option value="General">General</option>`;
+  fCourse.value = prevF;
+
+  const qWeek = document.getElementById("quickTaskWeek");
+  let wOpts = "";
+  for (let w = 1; w <= state.totalWeeks; w++) wOpts += `<option value="${w}" ${w === state.currentWeek ? "selected" : ""}>Week ${w}</option>`;
+  qWeek.innerHTML = wOpts;
+}
+
+window.setTargetAtt = function(val) {
+  state.targetAtt = Math.min(100, Math.max(50, Number(val) || 80));
+  saveState();
+  syncTopControls();
+  renderAnalytics();
+};
+
+document.getElementById("targetAttInput").addEventListener("change", (e) => {
+  setTargetAtt(e.target.value);
+});
+
+document.getElementById("totalWeeksInput").addEventListener("change", (e) => {
+  state.totalWeeks = Math.min(20, Math.max(1, Number(e.target.value) || 14));
+  if (state.currentWeek > state.totalWeeks) state.currentWeek = state.totalWeeks;
+  saveState(); renderAll();
+});
+
+// ==================== TAB 1: ROUTINE ====================
+function renderWeekStrip() {
+  const strip = document.getElementById("weekStrip");
+  strip.innerHTML = "";
+  const days = getDays();
+
+  for (let w = 1; w <= state.totalWeeks; w++) {
+    const sched = getScheduleForWeek(w);
+    let missed = 0;
+    for (const d of days) {
+      for (const p of Object.keys(sched[d] || {})) {
+        if (getCellStatus(w, d, p) === "absent") missed++;
+      }
+    }
+    const pendingHw = state.tasks.filter(t => t.week === w && !t.done).length;
+
+    const btn = document.createElement("button");
+    btn.className = "week-pill" + (w === state.currentWeek ? " active" : "");
+    btn.innerHTML = `W${w}` +
+      (missed > 0 ? `<span class="miss-dot" title="Missed classes">${missed}</span>` : "") +
+      (pendingHw > 0 ? `<span class="hw-dot" title="Pending homework">${pendingHw}</span>` : "");
+    btn.onclick = () => {
+      state.currentWeek = w;
+      if (arrangeMode) {
+        const scopeSel = document.getElementById("arrangeScope");
+        if (scopeSel && scopeSel.value !== "single") scopeSel.value = w > 1 ? "forward" : "all";
+      }
+      saveState();
+      syncTopControls();
+      renderWeekStrip();
+      renderRoutine();
+      renderTaskTable();
+    };
+    strip.appendChild(btn);
+  }
+  document.getElementById("currentWeekLabel").textContent = `Week ${state.currentWeek}`;
+}
+
+function cycleStatus(current) {
+  const mode = document.getElementById("clickMode").value;
+  if (mode === "absent") return current === "absent" ? "" : "absent";
+  if (mode === "present") return current === "present" ? "" : "present";
+  const order = ["", "present", "absent", "off"];
+  return order[(order.indexOf(current) + 1) % order.length];
+}
+
+function renderRoutine() {
+  document.getElementById("emptyRoutineBanner").classList.toggle("hidden", !isRoutineEmpty());
+  const table = document.getElementById("routineTable");
+  table.classList.toggle("arrange-active", arrangeMode);
+  const sched = getScheduleForWeek(state.currentWeek);
+  const days = getDays();
+  const periods = getPeriods();
+
+  let html = "<thead><tr><th>Day</th>";
+  for (const p of periods) {
+    html += p.id === "break"
+      ? `<th>Break<span class="time">${esc(p.time)}</span></th>`
+      : `<th>${esc(p.label)}<span class="time">${esc(p.time)}</span></th>`;
+  }
+  html += "</tr></thead><tbody>";
+
+  days.forEach((day, idx) => {
+    html += `<tr><td class="day-cell">${day}
+      <div class="day-actions">
+        <button class="day-mini-btn" onclick="markDay('${day}','present')">✓ Day</button>
+        <button class="day-mini-btn" onclick="markDay('${day}','off')">— Off</button>
+      </div>
+    </td>`;
+
+    for (let i = 0; i < periods.length; i++) {
+      const p = periods[i];
+      if (p.id === "break") {
+        if (idx === 0) html += `<td class="break-col" rowspan="${days.length}">BREAK (${esc(p.time)})</td>`;
+        continue;
+      }
+
+      const slot = sched[day]?.[p.id];
+      if (!slot) {
+        if (arrangeMode) {
+          html += `<td class="empty-cell drop-ready"
+            ondragover="event.preventDefault(); this.classList.add('drag-over')"
+            ondragleave="this.classList.remove('drag-over')"
+            ondrop="handleDropOnCell(event, '${day}', ${p.id})">
+            <button type="button" class="add-slot-btn" onclick="openAddSlotModal('${day}', ${p.id})">+ Add</button>
+          </td>`;
+        } else {
+          html += `<td class="empty-cell">—</td>`;
+        }
+        continue;
+      }
+
+      const span = slot.span || 1;
+      const status = getCellStatus(state.currentWeek, day, p.id);
+      const stateClass = status ? `state-${status}` : "";
+      const icon = status === "present" ? "✓" : status === "absent" ? "✗" : status === "off" ? "—" : "";
+
+      const metaDisplay = slot.meta || (slot.isLab ? "Lab" : "Add Teacher");
+      const cellTasks = getCellTasks(state.currentWeek, day, p.id);
+      const pendingCount = cellTasks.filter(t => !t.done).length;
+      const totalCount = cellTasks.length;
+      const firstPending = cellTasks.find(t => !t.done);
+      const hwBtnClass = totalCount === 0 ? "" : pendingCount > 0 ? "has-pending" : "all-done";
+      const hwBtnText = totalCount === 0 ? "+ HW" : pendingCount > 0 ? `📝 ${pendingCount} HW` : `📝 ✓ (${totalCount})`;
+      const hwTooltip = cellTasks.map(t => `${t.done ? "[Done]" : "[Todo]"} ${t.text}`).join("\n");
+
+      const dragAttrs = arrangeMode
+        ? `ondragover="event.preventDefault(); this.classList.add('drag-over')"
+           ondragleave="this.classList.remove('drag-over')"
+           ondrop="handleDropOnCell(event, '${day}', ${p.id})"`
+        : `onclick="toggleCell('${day}', ${p.id})"`;
+
+      const innerDrag = arrangeMode
+        ? `draggable="true"
+           ondragstart="dragSource={day:'${day}', periodId:${p.id}}; event.dataTransfer.setData('text/plain', '${day}_${p.id}');"`
+        : "";
+
+      html += `<td colspan="${span}" class="class-cell ${stateClass}" ${dragAttrs} title="${esc(hwTooltip)}">
+        <div class="cell-inner" ${innerDrag}>
+          ${arrangeMode ? `<button type="button" class="c-remove-btn" title="Remove slot" onclick="event.stopPropagation(); removeRoutineSlot('${day}', ${p.id})">✕</button>` : ""}
+          <span class="c-status">${icon}</span>
+          <span class="c-code">${esc(slot.code)}</span>
+          <div class="c-meta-wrap">
+            <span class="c-meta" title="Click to edit teacher / room" onclick="event.stopPropagation(); openTeacherModal('${day}', ${p.id})">${esc(metaDisplay)} ✎</span>
+          </div>
+          ${firstPending && !arrangeMode ? `<div class="c-hw-preview">• ${esc(firstPending.text)}</div>` : ""}
+          ${arrangeMode ? `
+            <div class="move-controls" onclick="event.stopPropagation()">
+              <button type="button" class="move-btn" title="Move Left" onclick="moveSlotStep('${day}', ${p.id}, 0, -1)">◀</button>
+              <button type="button" class="move-btn" title="Move Up" onclick="moveSlotStep('${day}', ${p.id}, -1, 0)">▲</button>
+              <button type="button" class="move-btn" title="Move Down" onclick="moveSlotStep('${day}', ${p.id}, 1, 0)">▼</button>
+              <button type="button" class="move-btn" title="Move Right" onclick="moveSlotStep('${day}', ${p.id}, 0, 1)">▶</button>
+            </div>
+          ` : `
+            <button type="button" class="hw-cell-btn ${hwBtnClass}" onclick="event.stopPropagation(); openHwModal('${day}', ${p.id})">${hwBtnText}</button>
+          `}
+        </div>
+      </td>`;
+
+      if (span > 1) i += (span - 1);
+    }
+    html += "</tr>";
+  });
+
+  html += "</tbody>";
+  table.innerHTML = html;
+}
+
+window.toggleCell = function(day, periodId) {
+  if (arrangeMode) return;
+  const cur = getCellStatus(state.currentWeek, day, periodId);
+  setCellStatus(state.currentWeek, day, periodId, cycleStatus(cur));
+  renderWeekStrip(); renderRoutine(); renderAnalytics(); renderWeekMatrix(); renderMissedLog();
+};
+
+window.markDay = function(day, val) {
+  const sched = getScheduleForWeek(state.currentWeek);
+  for (const p of Object.keys(sched[day] || {})) setCellStatus(state.currentWeek, day, p, val);
+  renderWeekStrip(); renderRoutine(); renderAnalytics(); renderWeekMatrix(); renderMissedLog();
+};
+
+window.markWholeWeek = function(val) {
+  const sched = getScheduleForWeek(state.currentWeek);
+  for (const d of getDays()) for (const p of Object.keys(sched[d] || {})) setCellStatus(state.currentWeek, d, p, val);
+  renderWeekStrip(); renderRoutine(); renderAnalytics(); renderWeekMatrix(); renderMissedLog();
+};
+
+// Editable Teacher / Slot Modal
+window.openTeacherModal = function(day, periodId) {
+  const sched = getScheduleForWeek(state.currentWeek);
+  const slot = sched[day]?.[periodId];
+  if (!slot) return;
+  activeTeacherCtx = { day, periodId, code: slot.code };
+  const pLabel = getPeriods().find(p => p.id === periodId)?.label || periodId;
+  document.getElementById("teacherModalTitle").textContent = `Edit Teacher / Room — ${slot.code} (${day} ${pLabel})`;
+  document.getElementById("teacherModalInput").value = slot.meta || "";
+  document.getElementById("teacherModal").classList.add("open");
+  setTimeout(() => document.getElementById("teacherModalInput").focus(), 40);
+};
+
+window.closeTeacherModal = function() {
+  document.getElementById("teacherModal").classList.remove("open");
+  activeTeacherCtx = null;
+};
+
+window.saveTeacherEdit = function() {
+  if (!activeTeacherCtx) return;
+  const val = document.getElementById("teacherModalInput").value.trim();
+  const { day, periodId, code } = activeTeacherCtx;
+
+  for (let w = state.currentWeek; w <= state.totalWeeks; w++) {
+    const ws = ensureWeekSchedule(w);
+    if (ws[day]?.[periodId]?.code === code) ws[day][periodId].meta = val;
+  }
+  if (state.currentWeek === 1 && state.baseSchedule?.[day]?.[periodId]?.code === code) {
+    state.baseSchedule[day][periodId].meta = val;
+  }
+  saveState();
+  closeTeacherModal();
+  renderRoutine();
+  renderMissedLog();
+};
+
+window.resetTeacherEdit = function() {
+  if (!activeTeacherCtx) return;
+  const { day, periodId, code } = activeTeacherCtx;
+  const subj = (state.subjects || []).find(s => s.code === code);
+  const def = subj?.defaultMeta || "";
+  for (let w = state.currentWeek; w <= state.totalWeeks; w++) {
+    if (state.weekSchedules?.[String(w)]?.[day]?.[periodId]?.code === code) {
+      state.weekSchedules[String(w)][day][periodId].meta = def;
+    }
+  }
+  saveState();
+  closeTeacherModal();
+  renderRoutine();
+  renderMissedLog();
+};
+
+// ==================== TAB 2: HOMEWORK & TASKS ====================
+window.openHwModal = function(day, periodId) {
+  const sched = getScheduleForWeek(state.currentWeek);
+  const slot = sched[day]?.[periodId];
+  if (!slot) return;
+  activeModalCtx = { week: state.currentWeek, day, periodId, course: slot.code };
+  const pLabel = getPeriods().find(p => p.id === periodId)?.label || periodId;
+  document.getElementById("hwModalTitle").textContent = `Homework — ${slot.code} (W${state.currentWeek}, ${day} ${pLabel})`;
+  document.getElementById("modalHwInput").value = "";
+  document.getElementById("modalHwDue").value = "";
+  document.getElementById("modalHwPriority").value = "Normal";
+  renderModalHwList();
+  document.getElementById("hwModal").classList.add("open");
+  setTimeout(() => document.getElementById("modalHwInput").focus(), 40);
+};
+
+window.closeHwModal = function() {
+  document.getElementById("hwModal").classList.remove("open");
+  activeModalCtx = null;
+};
+
+window.addModalHw = function() {
+  if (!activeModalCtx) return;
+  const txt = document.getElementById("modalHwInput").value.trim();
+  if (!txt) return;
+  state.tasks.unshift({
+    id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+    week: activeModalCtx.week,
+    day: activeModalCtx.day,
+    periodId: activeModalCtx.periodId,
+    course: activeModalCtx.course,
+    text: txt,
+    due: document.getElementById("modalHwDue").value,
+    priority: document.getElementById("modalHwPriority").value,
+    done: false,
+    createdAt: Date.now()
+  });
+  saveState();
+  document.getElementById("modalHwInput").value = "";
+  renderModalHwList();
+  renderWeekStrip();
+  renderRoutine();
+  renderTaskTable();
+};
+
+function renderModalHwList() {
+  if (!activeModalCtx) return;
+  const list = getCellTasks(activeModalCtx.week, activeModalCtx.day, activeModalCtx.periodId);
+  const el = document.getElementById("hwModalList");
+  if (list.length === 0) {
+    el.innerHTML = `<div style="font-size:0.82rem; color:var(--muted); text-align:center; padding:12px;">No homework added for this class yet.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(t => `
+    <div class="hw-item ${t.done ? "done" : ""}">
+      <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTaskDone('${t.id}')" style="margin-top:3px; cursor:pointer;">
+      <div style="flex:1;">
+        <div class="hw-txt" style="font-size:0.85rem; font-weight:600;">${esc(t.text)}</div>
+        <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">
+          ${t.priority === "High" ? `<span class="badge b-absent">High</span>` : `<span class="badge b-off">Normal</span>`}
+          ${t.due ? ` &bull; Due: ${esc(t.due)}` : ""}
+        </div>
+      </div>
+      <button class="btn" style="padding:3px 8px; font-size:0.72rem;" onclick="deleteTask('${t.id}')">Delete</button>
+    </div>
+  `).join("");
+}
+
+window.addQuickTask = function() {
+  const txt = document.getElementById("quickTaskText").value.trim();
+  if (!txt) return;
+  state.tasks.unshift({
+    id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+    week: Number(document.getElementById("quickTaskWeek").value) || state.currentWeek,
+    day: "",
+    periodId: "",
+    course: document.getElementById("quickTaskCourse").value,
+    text: txt,
+    due: document.getElementById("quickTaskDue").value,
+    priority: document.getElementById("quickTaskPriority").value,
+    done: false,
+    createdAt: Date.now()
+  });
+  saveState();
+  document.getElementById("quickTaskText").value = "";
+  renderWeekStrip();
+  renderTaskTable();
+};
+
+window.toggleTaskDone = function(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.done = !t.done;
+  saveState();
+  if (activeModalCtx) renderModalHwList();
+  renderWeekStrip();
+  renderRoutine();
+  renderTaskTable();
+};
+
+window.deleteTask = function(id) {
+  state.tasks = state.tasks.filter(x => x.id !== id);
+  saveState();
+  if (activeModalCtx) renderModalHwList();
+  renderWeekStrip();
+  renderRoutine();
+  renderTaskTable();
+};
+
+window.jumpToWeek = function(w) {
+  state.currentWeek = w;
+  state.activeTab = "routine";
+  saveState();
+  syncTopControls();
+  renderWeekStrip();
+  renderRoutine();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+function renderTaskTable() {
+  const total = state.tasks.length;
+  const doneCount = state.tasks.filter(t => t.done).length;
+  const pendingCount = total - doneCount;
+  const highPending = state.tasks.filter(t => !t.done && t.priority === "High").length;
+
+  document.getElementById("badgeTasks").textContent = `${pendingCount}`;
+  document.getElementById("taskSummaryBadges").innerHTML = `
+    <span class="badge b-hw">Total: ${total}</span>
+    <span class="badge b-warn">Pending: ${pendingCount}</span>
+    <span class="badge b-present">Done: ${doneCount}</span>
+    ${highPending > 0 ? `<span class="badge b-absent">High Priority: ${highPending}</span>` : ""}
+  `;
+
+  const fStatus = document.getElementById("filterTaskStatus").value;
+  const fCourse = document.getElementById("filterTaskCourse").value;
+  const fWeek = document.getElementById("filterTaskWeek").value;
+  const fSearch = document.getElementById("filterTaskSearch").value.trim().toLowerCase();
+
+  const filtered = state.tasks.filter(t => {
+    if (fStatus === "pending" && t.done) return false;
+    if (fStatus === "done" && !t.done) return false;
+    if (fCourse !== "all" && t.course !== fCourse) return false;
+    if (fWeek === "current" && t.week !== state.currentWeek) return false;
+    if (fSearch && !t.text.toLowerCase().includes(fSearch) && !t.course.toLowerCase().includes(fSearch)) return false;
+    return true;
+  });
+
+  const tbl = document.getElementById("overallTaskTable");
+  if (filtered.length === 0) {
+    tbl.innerHTML = `<thead><tr><th>Done</th><th>Week / Slot</th><th>Course</th><th>Homework / Task</th><th>Due</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody><tr><td colspan="8" style="text-align:center; color:var(--muted); padding:18px;">No matching homework or tasks. Click <strong>+ HW</strong> on any class cell or use <strong>+ Add Task</strong> above.</td></tr></tbody>`;
+    return;
+  }
+
+  const periods = getPeriods();
+  let html = `<thead><tr>
+    <th style="width:48px;">Done</th>
+    <th style="width:115px;">Week / Slot</th>
+    <th style="width:95px;">Course</th>
+    <th>Homework / Task</th>
+    <th style="width:105px;">Due Date</th>
+    <th style="width:85px;">Priority</th>
+    <th style="width:85px;">Status</th>
+    <th style="width:72px;">Action</th>
+  </tr></thead><tbody>`;
+
+  for (const t of filtered) {
+    const pLabel = t.periodId ? (periods.find(p => p.id === t.periodId)?.label || t.periodId) : "";
+    const slotText = t.day ? `W${t.week} • ${t.day} ${pLabel}` : `W${t.week} • General`;
+    html += `<tr class="${t.done ? "task-done-row" : ""}">
+      <td style="text-align:center;"><input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTaskDone('${t.id}')" style="cursor:pointer;"></td>
+      <td><a href="javascript:void(0)" onclick="jumpToWeek(${t.week})" style="color:var(--primary); text-decoration:none; font-weight:700;">${slotText}</a></td>
+      <td><span class="badge b-hw">${esc(t.course)}</span></td>
+      <td style="text-align:left; font-weight:600;">${esc(t.text)}</td>
+      <td>${t.due ? esc(t.due) : "—"}</td>
+      <td>${t.priority === "High" ? `<span class="badge b-absent">High</span>` : `<span class="badge b-off">Normal</span>`}</td>
+      <td>${t.done ? `<span class="badge b-present">Done ✓</span>` : `<span class="badge b-warn">Pending</span>`}</td>
+      <td><button class="btn" style="padding:3px 7px; font-size:0.72rem;" onclick="deleteTask('${t.id}')">Del</button></td>
+    </tr>`;
+  }
+  html += "</tbody>";
+  tbl.innerHTML = html;
+}
+
+// ==================== TAB 3: ATTENDANCE, CHARTS & MISSED LOG ====================
+function renderAnalytics() {
+  const courses = getCourseList();
+  const days = getDays();
+  const target = state.targetAtt / 100;
+
+  let totPresent = 0, totAbsent = 0, totOff = 0, totScheduled = 0;
+  const rows = [];
+
+  for (const c of courses) {
+    const perWeekCur = getWeeklySlotsForCourse(c, state.currentWeek);
+    let totalTermSlots = 0, present = 0, absent = 0, off = 0;
+
+    for (let w = 1; w <= state.totalWeeks; w++) {
+      const sched = getScheduleForWeek(w);
+      for (const d of days) {
+        for (const p of Object.keys(sched[d] || {})) {
+          if (sched[d][p].code === c) {
+            totalTermSlots++;
+            const st = getCellStatus(w, d, p);
+            if (st === "present") present++;
+            else if (st === "absent") absent++;
+            else if (st === "off") off++;
+          }
+        }
+      }
+    }
+
+    const held = present + absent;
+    const unmarked = Math.max(0, totalTermSlots - held - off);
+    const pct = held > 0 ? (present / held) * 100 : null;
+    const effectiveTermHeld = totalTermSlots - off;
+
+    let gapHtml = `<span style="color:var(--muted)">No classes logged</span>`;
+    if (held > 0) {
+      if (pct >= state.targetAtt) {
+        const safeSkipNow = Math.floor((present / target) - held);
+        const maxTermMiss = Math.floor(effectiveTermHeld * (1 - target));
+        const remAllow = maxTermMiss - absent;
+        gapHtml = `<span class="text-good">On Track (+${(pct - state.targetAtt).toFixed(1)}%)</span><br>
+          <span style="font-size:0.72rem; color:var(--muted);">Can skip ${Math.max(0, safeSkipNow)} now • ${Math.max(0, remAllow)} term buffer left</span>`;
+      } else {
+        const need = target >= 1 ? Infinity : Math.ceil((target * held - present) / (1 - target));
+        const feasible = need <= unmarked;
+        gapHtml = `<span class="text-bad">Behind (${(pct - state.targetAtt).toFixed(1)}%)</span><br>
+          <span style="font-size:0.72rem; color:${feasible ? "var(--warn)" : "var(--absent)"};">
+            ${feasible ? `Attend next <strong>${need}</strong> straight (${unmarked} left)` : `Need ${need}, only ${unmarked} left!`}
+          </span>`;
+      }
+    }
+
+    totPresent += present; totAbsent += absent; totOff += off; totScheduled += totalTermSlots;
+    rows.push({ c, perWeekCur, totalTermSlots, held, present, absent, off, pct, gapHtml });
+  }
+
+  const totHeld = totPresent + totAbsent;
+  const overallPct = totHeld > 0 ? ((totPresent / totHeld) * 100).toFixed(1) : "--";
+  const loggedPct = totScheduled > 0 ? Math.round(((totHeld + totOff) / totScheduled) * 100) : 0;
+
+  document.getElementById("badgeAtt").textContent = overallPct === "--" ? "--%" : `${overallPct}%`;
+  document.getElementById("termProgressBadge").textContent = `${loggedPct}% Term Logged (${totHeld + totOff}/${totScheduled})`;
+  document.getElementById("kpiGrid").innerHTML = `
+    <div class="kpi">
+      <div class="label">Overall Attendance</div>
+      <div class="val ${overallPct !== "--" && Number(overallPct) >= state.targetAtt ? "text-good" : overallPct !== "--" ? "text-bad" : ""}">${overallPct}%</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${overallPct === "--" ? 0 : overallPct}%; background:${Number(overallPct) >= state.targetAtt ? "var(--present)" : "var(--absent)"}"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="label">Total Missed (✗)</div>
+      <div class="val text-bad">${totAbsent}</div>
+      <div class="sub-kpi">Across ${state.totalWeeks} weeks</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Classes Attended (✓)</div>
+      <div class="val text-good">${totPresent}</div>
+      <div class="sub-kpi">Out of ${totHeld} held</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Target & Off Days</div>
+      <div class="val">${state.targetAtt}%</div>
+      <div class="sub-kpi">${totOff} cancelled/off classes</div>
+    </div>
+  `;
+
+  document.getElementById("chartCourseAtt").innerHTML = rows.length
+    ? rows.map(r => {
+        const val = r.pct === null ? 0 : r.pct;
+        const color = r.pct === null ? "var(--dim)" : val >= state.targetAtt ? "var(--present)" : "var(--absent)";
+        return `
+          <div style="margin-bottom:9px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:3px;">
+              <strong>${esc(r.c)}</strong>
+              <span style="color:var(--muted);">${r.pct === null ? "No data" : `${r.pct.toFixed(1)}% (${r.present}/${r.held})`}</span>
+            </div>
+            <div class="progress-track" style="height:9px;">
+              <div class="progress-fill" style="width:${val}%; background:${color};"></div>
+            </div>
+          </div>
+        `;
+      }).join("")
+    : `<p style="color:var(--muted); font-size:0.84rem;">Add subjects & classes to see attendance charts.</p>`;
+
+  let thtml = `<thead><tr><th>Course</th><th>W${state.currentWeek}/Term</th><th>Held</th><th>✓ Att</th><th>✗ Missed</th><th>Att %</th><th>Gap Analyzer (Target ${state.targetAtt}%)</th></tr></thead><tbody>`;
+  if (rows.length === 0) {
+    thtml += `<tr><td colspan="7" style="color:var(--muted); padding:16px;">No courses added yet. Open <strong>📚 Subjects & Setup</strong> to add your subjects.</td></tr>`;
+  } else {
+    for (const r of rows) {
+      const pctStr = r.pct === null ? "--" : `${r.pct.toFixed(1)}%`;
+      const pctClass = r.pct === null ? "" : r.pct >= state.targetAtt ? "text-good" : "text-bad";
+      thtml += `<tr>
+        <td>${esc(r.c)}</td><td>${r.perWeekCur} / ${r.totalTermSlots}</td><td>${r.held}</td>
+        <td class="text-good"><strong>${r.present}</strong></td>
+        <td class="text-bad"><strong>${r.absent}</strong></td>
+        <td class="${pctClass}"><strong>${pctStr}</strong></td>
+        <td style="text-align:left;">${r.gapHtml}</td>
+      </tr>`;
+    }
+  }
+  thtml += "</tbody>";
+  document.getElementById("courseAnalyticsTable").innerHTML = thtml;
+}
+
+function renderWeekMatrix() {
+  const courses = getCourseList();
+  const days = getDays();
+
+  let html = `<thead><tr><th>Course</th>`;
+  for (let w = 1; w <= state.totalWeeks; w++) html += `<th>W${w}</th>`;
+  html += `<th>Total ✗</th></tr></thead><tbody>`;
+
+  const weekTotals = Array(state.totalWeeks + 1).fill(0);
+  for (const c of courses) {
+    let rowSum = 0;
+    html += `<tr><td>${esc(c)}</td>`;
+    for (let w = 1; w <= state.totalWeeks; w++) {
+      const sched = getScheduleForWeek(w);
+      let missed = 0;
+      for (const d of days) {
+        for (const p of Object.keys(sched[d] || {})) {
+          if (sched[d][p].code === c && getCellStatus(w, d, p) === "absent") missed++;
+        }
+      }
+      rowSum += missed; weekTotals[w] += missed;
+      html += `<td style="background:${missed > 0 ? "var(--absent-bg)" : ""}; color:${missed > 0 ? "var(--absent)" : "var(--dim)"}; font-weight:${missed > 0 ? "700" : "400"};">${missed || "·"}</td>`;
+    }
+    html += `<td class="text-bad"><strong>${rowSum}</strong></td></tr>`;
+  }
+  html += `<tr style="background:var(--card-2); font-weight:700;"><td>Total/Wk</td>`;
+  let grand = 0;
+  for (let w = 1; w <= state.totalWeeks; w++) { grand += weekTotals[w]; html += `<td class="${weekTotals[w] > 0 ? "text-bad" : ""}">${weekTotals[w]}</td>`; }
+  html += `<td class="text-bad">${grand}</td></tr></tbody>`;
+  document.getElementById("weekMatrixTable").innerHTML = html;
+
+  const maxMiss = Math.max(1, ...weekTotals.slice(1));
+  document.getElementById("chartWeeklyMissed").innerHTML = `
+    <div style="display:grid; grid-template-columns:repeat(${state.totalWeeks}, 1fr); gap:6px; align-items:end; height:190px; padding-top:16px;">
+      ${weekTotals.slice(1).map((cnt, idx) => {
+        const hPct = cnt === 0 ? 4 : Math.max(12, Math.round((cnt / maxMiss) * 100));
+        return `
+          <div onclick="jumpToWeek(${idx + 1})" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:5px;" title="Week ${idx + 1}: ${cnt} missed">
+            <span style="font-size:0.72rem; font-weight:700; color:${cnt > 0 ? "var(--absent)" : "var(--dim)"};">${cnt}</span>
+            <div style="width:100%; max-width:28px; height:${hPct}%; background:${cnt > 0 ? "var(--absent)" : "var(--border)"}; border-radius:6px 6px 3px 3px;"></div>
+            <span style="font-size:0.7rem; color:var(--muted); font-weight:600;">W${idx + 1}</span>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+function renderMissedLog() {
+  const missedItems = [];
+  const days = getDays();
+  const periods = getPeriods();
+  for (let w = 1; w <= state.totalWeeks; w++) {
+    const sched = getScheduleForWeek(w);
+    for (const d of days) {
+      for (const p of periods) {
+        if (p.id === "break") continue;
+        const slot = sched[d]?.[p.id];
+        if (!slot) continue;
+        if (getCellStatus(w, d, p.id) === "absent") {
+          const hwCount = getCellTasks(w, d, p.id).length;
+          missedItems.push({
+            week: w, day: d, period: p.label, time: p.time,
+            code: slot.code, meta: slot.meta || "—", hwCount
+          });
+        }
+      }
+    }
+  }
+
+  document.getElementById("missedLogCount").textContent = `${missedItems.length} Missed`;
+  const tbl = document.getElementById("missedLogTable");
+  if (missedItems.length === 0) {
+    tbl.innerHTML = `<thead><tr><th>Week</th><th>Day & Time</th><th>Course</th><th>Teacher / Info</th><th>Homework</th></tr></thead>
+      <tbody><tr><td colspan="5" style="text-align:center; color:var(--muted); padding:16px;">No missed classes logged yet!</td></tr></tbody>`;
+    return;
+  }
+
+  let html = `<thead><tr><th>Week</th><th>Day & Time</th><th>Course</th><th>Teacher / Info</th><th>Class HW</th></tr></thead><tbody>`;
+  for (const m of missedItems) {
+    html += `<tr>
+      <td><a href="javascript:void(0)" onclick="jumpToWeek(${m.week})" style="color:var(--primary); font-weight:700; text-decoration:none;">Week ${m.week}</a></td>
+      <td>${m.day} • ${esc(m.period)} (${esc(m.time)})</td>
+      <td><span class="badge b-absent">${esc(m.code)}</span></td>
+      <td>${esc(m.meta)}</td>
+      <td>${m.hwCount > 0 ? `<span class="badge b-hw">${m.hwCount} task(s)</span>` : "—"}</td>
+    </tr>`;
+  }
+  html += "</tbody>";
+  tbl.innerHTML = html;
+}
+
+// ==================== TAB 4: CT SYLLABUS & STATISTICS ====================
+function getTheorySubjects() {
+  return (state.subjects || []).filter(s => s.type === "theory");
+}
+
+function calcCtStats(code) {
+  const item = state.ct[code];
+  if (!item) return null;
+  const totalCts = item.scores.length;
+  const parsed = item.scores.map((s, idx) => ({ idx, val: s === "" ? null : Number(s) }));
+  const valid = parsed.filter(x => x.val !== null && !Number.isNaN(x.val));
+  const maxTotalBestN = item.bestN * item.max;
+  const targetTotal = (state.targetCtPct / 100) * maxTotalBestN;
+
+  if (valid.length === 0) {
+    return {
+      entered: 0, bestSum: 0, pct: null, avgAll: null, lowest: null, highest: null,
+      targetTotal, maxTotalBestN, remainingCts: totalCts, totalCts, bestIndices: new Set()
+    };
+  }
+
+  const sortedDesc = [...valid].sort((a, b) => b.val - a.val);
+  const taken = sortedDesc.slice(0, item.bestN);
+  const bestIndices = new Set(taken.map(x => x.idx));
+  const bestSum = taken.reduce((a, b) => a + b.val, 0);
+  const allSum = valid.reduce((a, b) => a + b.val, 0);
+  const denom = Math.min(valid.length, item.bestN) * item.max;
+
+  return {
+    entered: valid.length,
+    bestSum,
+    denom,
+    pct: (bestSum / denom) * 100,
+    avgAll: (allSum / (valid.length * item.max)) * 100,
+    lowest: sortedDesc[sortedDesc.length - 1].val,
+    highest: sortedDesc[0].val,
+    targetTotal,
+    maxTotalBestN,
+    remainingCts: totalCts - valid.length,
+    totalCts,
+    sortedDesc: sortedDesc.map(x => x.val),
+    bestIndices
+  };
+}
+
+function renderCtCards() {
+  const theorySubjs = getTheorySubjects();
+  const container = document.getElementById("ctCardsContainer");
+  container.innerHTML = "";
+
+  if (theorySubjs.length === 0) {
+    document.getElementById("badgeCt").textContent = "--%";
+    document.getElementById("ctKpiGrid").innerHTML = "";
+    document.getElementById("chartCtBars").innerHTML = `<p style="color:var(--muted); font-size:0.84rem;">No Theory subjects with CTs configured yet.</p>`;
+    document.getElementById("ctSummaryTable").innerHTML = "";
+    container.innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center; padding:24px;">
+      <p style="color:var(--muted); margin-bottom:12px;">Add Theory subjects in <strong>📚 Subjects & Setup</strong> to unlock CT marks, Best-N calculations, and CT syllabus tracking.</p>
+      <button class="btn btn-primary" onclick="openSetupModal()">📚 Setup My Subjects</button>
+    </div>`;
+    return;
+  }
+
+  let totEntered = 0, totPossibleCts = 0, totBestSum = 0, totBestMax = 0, topScore = null, topCourse = "—";
+  let syllabusReady = 0;
+  const summaryRows = [];
+
+  theorySubjs.forEach((subj, sIdx) => {
+    const code = subj.code;
+    const item = state.ct[code] = makeCtEntry(subj.ctCount || 4, subj.ctMax || 20, subj.bestN || 3, state.ct[code]);
+    const st = calcCtStats(code);
+    totEntered += st.entered;
+    totPossibleCts += st.totalCts;
+    if (st.entered > 0) {
+      totBestSum += st.bestSum;
+      totBestMax += st.denom;
+      if (topScore === null || st.highest > topScore) {
+        topScore = st.highest;
+        topCourse = code;
+      }
+    }
+    item.details.forEach(d => { if (d.syllabus.trim()) syllabusReady++; });
+
+    let bestNOpts = "";
+    for (let n = 1; n <= st.totalCts; n++) {
+      bestNOpts += `<option value="${n}" ${item.bestN == n ? "selected" : ""}>${n}</option>`;
+    }
+
+    const card = document.createElement("div");
+    card.className = "ct-card";
+    card.innerHTML = `
+      <div class="ct-head">
+        <strong style="font-size:1rem;">${esc(code)} <span style="font-size:0.75rem; color:var(--muted); font-weight:600;">(${st.totalCts} CTs • Best ${item.bestN})</span></strong>
+        <span class="badge b-off" id="ctBadge_${sIdx}">--%</span>
+      </div>
+      <div class="ct-settings">
+        <label>Max/CT: <input type="number" min="5" max="100" value="${item.max}" style="width:54px;" onchange="updateCtMeta(${sIdx},'max',this.value)"></label>
+        <label>Best N: <select onchange="updateCtMeta(${sIdx},'bestN',this.value)">${bestNOpts}</select></label>
+        <span style="margin-left:auto;">Target: <strong>${st.targetTotal.toFixed(1)} / ${st.maxTotalBestN}</strong></span>
+      </div>
+      <div class="ct-inputs cols-${Math.min(6, st.totalCts)}">
+        ${item.scores.map((sc, idx) => {
+          const isBest = st.bestIndices.has(idx);
+          return `
+            <div class="ct-field ${isBest ? "counted-best" : ""}">
+              <label>
+                <span>CT ${idx + 1}</span>
+                <span style="color:${isBest ? "var(--present)" : "var(--dim)"};">${isBest ? "★ Best" : ""}</span>
+              </label>
+              <input type="number" step="0.5" min="0" max="${item.max}" placeholder="-" value="${esc(sc)}"
+                onchange="updateCtScore(${sIdx}, ${idx}, this.value)">
+            </div>
+          `;
+        }).join("")}
+      </div>
+      <div class="ct-summary" id="ctSummary_${sIdx}"></div>
+
+      <div style="font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:6px;">📚 CT Syllabus & Post-CT Analysis</div>
+      <div class="table-wrap">
+        <table class="syllabus-table">
+          <thead>
+            <tr>
+              <th style="width:46px;">CT</th>
+              <th style="width:94px;">Status</th>
+              <th style="width:118px;">Date</th>
+              <th>Syllabus / Topics</th>
+              <th>Analysis / Mistakes / Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${item.details.map((d, idx) => `
+              <tr>
+                <td style="text-align:center; font-weight:700;">CT ${idx + 1}</td>
+                <td>
+                  <select class="syl-select" onchange="updateCtDetail(${sIdx}, ${idx}, 'status', this.value)">
+                    ${["Upcoming", "Prepared", "Done", "Graded"].map(opt => `<option value="${opt}" ${d.status === opt ? "selected" : ""}>${opt}</option>`).join("")}
+                  </select>
+                </td>
+                <td>
+                  <input type="date" class="syl-input" value="${esc(d.date)}" oninput="updateCtDetail(${sIdx}, ${idx}, 'date', this.value)">
+                </td>
+                <td>
+                  <input type="text" class="syl-input" placeholder="Topics / chapters..." value="${esc(d.syllabus)}" oninput="updateCtDetail(${sIdx}, ${idx}, 'syllabus', this.value)">
+                </td>
+                <td>
+                  <input type="text" class="syl-input" placeholder="Notes / mistakes..." value="${esc(d.notes)}" oninput="updateCtDetail(${sIdx}, ${idx}, 'notes', this.value)">
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+    container.appendChild(card);
+    updateCtDisplay(code, sIdx);
+    summaryRows.push({ label: code, st });
+  });
+
+  const overallAvg = totBestMax > 0 ? ((totBestSum / totBestMax) * 100).toFixed(1) : "--";
+  document.getElementById("badgeCt").textContent = overallAvg === "--" ? "--%" : `${overallAvg}%`;
+
+  document.getElementById("ctKpiGrid").innerHTML = `
+    <div class="kpi">
+      <div class="label">Overall Best-N CT Avg</div>
+      <div class="val ${overallAvg !== "--" && Number(overallAvg) >= state.targetCtPct ? "text-good" : overallAvg !== "--" ? "text-warn" : ""}">${overallAvg}%</div>
+      <div class="sub-kpi">Target: ${state.targetCtPct}%</div>
+    </div>
+    <div class="kpi">
+      <div class="label">CTs Graded</div>
+      <div class="val">${totEntered} / ${totPossibleCts}</div>
+      <div class="sub-kpi">${totPossibleCts - totEntered} remaining</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Best-N Marks Secured</div>
+      <div class="val text-good">${totBestSum.toFixed(1)}</div>
+      <div class="sub-kpi">Out of ${totBestMax} counted</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Highest Single CT</div>
+      <div class="val">${topScore !== null ? topScore : "—"}</div>
+      <div class="sub-kpi">${topScore !== null ? `In ${esc(topCourse)}` : `${syllabusReady} syllabi filled`}</div>
+    </div>
+  `;
+
+  document.getElementById("chartCtBars").innerHTML = summaryRows.map(r => {
+    const val = r.st.pct === null ? 0 : r.st.pct;
+    const color = r.st.pct === null ? "var(--dim)" : val >= state.targetCtPct ? "var(--present)" : "var(--warn)";
+    return `
+      <div style="margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:4px;">
+          <strong>${esc(r.label)}</strong>
+          <span style="color:var(--muted);">${r.st.pct === null ? "No marks" : `${r.st.pct.toFixed(1)}% (${r.st.bestSum}/${r.st.denom})`}</span>
+        </div>
+        <div class="progress-track" style="height:10px;">
+          <div class="progress-fill" style="width:${val}%; background:${color};"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("ctSummaryTable").innerHTML = `
+    <thead>
+      <tr><th>Course</th><th>Graded</th><th>Best N</th><th>All Avg</th><th>High / Low</th></tr>
+    </thead>
+    <tbody>
+      ${summaryRows.map(r => `
+        <tr>
+          <td>${esc(r.label)}</td>
+          <td>${r.st.entered}/${r.st.totalCts}</td>
+          <td class="${r.st.pct === null ? "" : r.st.pct >= state.targetCtPct ? "text-good" : "text-warn"}"><strong>${r.st.pct !== null ? r.st.pct.toFixed(1) + "%" : "—"}</strong></td>
+          <td>${r.st.avgAll !== null ? r.st.avgAll.toFixed(1) + "%" : "—"}</td>
+          <td>${r.st.highest !== null ? `${r.st.highest} / ${r.st.lowest}` : "—"}</td>
+        </tr>
+      `).join("")}
+    </tbody>
+  `;
+
+  updateOverallCtHeader();
+}
+
+window.updateCtScore = function(sIdx, idx, val) {
+  const subj = getTheorySubjects()[sIdx];
+  if (!subj) return;
+  state.ct[subj.code].scores[idx] = val;
+  saveState();
+  renderCtCards();
+};
+
+window.updateCtDetail = function(sIdx, idx, field, val) {
+  const subj = getTheorySubjects()[sIdx];
+  if (!subj) return;
+  state.ct[subj.code].details[idx][field] = val;
+  saveState();
+};
+
+window.updateCtMeta = function(sIdx, field, val) {
+  const subj = getTheorySubjects()[sIdx];
+  if (!subj) return;
+  const num = Math.max(1, Number(val) || 1);
+  state.ct[subj.code][field] = num;
+  if (field === "max") subj.ctMax = num;
+  if (field === "bestN") subj.bestN = Math.min(subj.ctCount, num);
+  saveState();
+  renderCtCards();
+};
+
+window.updateTargetCt = function(val) {
+  state.targetCtPct = Math.min(100, Math.max(10, Number(val) || 80));
+  saveState();
+  renderCtCards();
+};
+
+function updateCtDisplay(code, sIdx) {
+  const st = calcCtStats(code);
+  const item = state.ct[code];
+  const badge = document.getElementById(`ctBadge_${sIdx}`);
+  const box = document.getElementById(`ctSummary_${sIdx}`);
+  if (!badge || !box || !st) return;
+
+  if (st.pct === null) {
+    badge.textContent = "--%"; badge.className = "badge b-off";
+    box.innerHTML = `Enter CT marks (out of ${item.max}). Target: <strong>${st.targetTotal.toFixed(1)}/${st.maxTotalBestN}</strong> (${state.targetCtPct}%).`;
+    return;
+  }
+
+  badge.textContent = `${st.pct.toFixed(1)}%`;
+  badge.className = `badge ${st.pct >= state.targetCtPct ? "b-present" : "b-warn"}`;
+
+  let gapMsg = "";
+  const deficit = st.targetTotal - st.bestSum;
+  if (st.entered >= item.bestN && st.bestSum >= st.targetTotal) {
+    gapMsg = `<div class="gap-note text-good">Target Secured! (+${(st.bestSum - st.targetTotal).toFixed(1)} marks above ${state.targetCtPct}%)</div>`;
+  } else if (st.remainingCts === 0) {
+    gapMsg = `<div class="gap-note text-bad">All ${st.totalCts} CTs done • Short by ${deficit.toFixed(1)} marks</div>`;
+  } else {
+    const slotsLeftToFill = Math.max(0, item.bestN - st.entered);
+    if (slotsLeftToFill > 0) {
+      const avgReq = deficit / slotsLeftToFill;
+      gapMsg = avgReq <= item.max
+        ? `<div class="gap-note text-warn">Need avg <strong>${Math.max(0, avgReq).toFixed(1)}/${item.max}</strong> in next ${slotsLeftToFill} CT(s) to hit ${state.targetCtPct}%</div>`
+        : `<div class="gap-note text-bad">Need ${deficit.toFixed(1)} more across ${slotsLeftToFill} slot(s) (over max)</div>`;
+    } else {
+      const lowestInBestN = st.sortedDesc[item.bestN - 1];
+      const reqScore = lowestInBestN + deficit;
+      gapMsg = reqScore <= item.max
+        ? `<div class="gap-note text-warn">Score <strong>${reqScore.toFixed(1)}/${item.max}</strong> in remaining CT to hit ${state.targetCtPct}%</div>`
+        : `<div class="gap-note text-bad">Max reachable is ${((st.bestSum - lowestInBestN + item.max) / st.maxTotalBestN * 100).toFixed(1)}%</div>`;
+    }
+  }
+
+  box.innerHTML = `Best ${Math.min(st.entered, item.bestN)} of ${st.entered}: <strong>${st.bestSum.toFixed(1)} / ${st.denom}</strong> • All-CT Avg: <strong>${st.avgAll.toFixed(1)}%</strong>${gapMsg}`;
+}
+
+function updateOverallCtHeader() {
+  const pcts = getTheorySubjects().map(s => calcCtStats(s.code)?.pct).filter(p => p !== null && p !== undefined);
+  const el = document.getElementById("overallCtAvg");
+  if (!el) return;
+  if (pcts.length === 0) el.textContent = "Avg: --%";
+  else {
+    const avg = pcts.reduce((a, b) => a + b, 0) / pcts.length;
+    el.textContent = `Avg: ${avg.toFixed(1)}%`;
+    el.className = `badge ${avg >= state.targetCtPct ? "b-present" : "b-warn"}`;
+  }
+}
+
+// ==================== PROFILES / EXPORT / IMPORT ====================
+window.openProfileModal = function() {
+  renderProfileList();
+  document.getElementById("profileModal").classList.add("open");
+};
+window.closeProfileModal = function() {
+  document.getElementById("profileModal").classList.remove("open");
+};
+
+function renderProfileList() {
+  const container = document.getElementById("profileListContainer");
+  const names = Object.keys(appData.profiles);
+  container.innerHTML = names.map(name => {
+    const isActive = name === appData.activeProfile;
+    const hasPin = Boolean(appData.pins?.[name]);
+    return `<div class="hw-item" style="align-items:center; justify-content:space-between;">
+      <div>
+        <strong>${esc(name)}</strong> ${hasPin ? "🔒" : ""}
+        ${isActive ? `<span class="badge b-present">Active</span>` : ""}
+      </div>
+      <div style="display:flex; gap:6px;">
+        ${!isActive ? `<button class="btn btn-primary" onclick="switchProfile('${esc(name)}')">Login</button>` : ""}
+        ${names.length > 1 ? `<button class="btn" onclick="deleteProfile('${esc(name)}')">Delete</button>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+window.createProfile = function() {
+  const name = document.getElementById("newProfileName").value.trim();
+  const pin = document.getElementById("newProfilePin").value.trim();
+  if (!name) return alert("Please enter a Name or Student ID.");
+  if (appData.profiles[name]) return alert("Profile already exists. Click Login next to it.");
+  appData.profiles[name] = makeDefaultProfile();
+  if (pin) appData.pins[name] = pin;
+  appData.activeProfile = name;
+  state = appData.profiles[name];
+  saveState();
+  document.getElementById("newProfileName").value = "";
+  document.getElementById("newProfilePin").value = "";
+  closeProfileModal();
+  renderAll();
+  if (!state.setupDone) openSetupModal();
+};
+
+window.switchProfile = function(name) {
+  const reqPin = appData.pins?.[name];
+  if (reqPin) {
+    const entered = prompt(`Enter PIN for ${name}:`);
+    if (entered !== reqPin) return alert("Incorrect PIN.");
+  }
+  appData.activeProfile = name;
+  state = appData.profiles[name];
+  saveState();
+  closeProfileModal();
+  renderAll();
+  if (!state.setupDone) openSetupModal();
+};
+
+window.deleteProfile = function(name) {
+  if (Object.keys(appData.profiles).length <= 1) return;
+  if (!confirm(`Delete profile "${name}" and all its data?`)) return;
+  delete appData.profiles[name];
+  delete appData.pins[name];
+  if (appData.activeProfile === name) {
+    appData.activeProfile = Object.keys(appData.profiles)[0];
+    state = appData.profiles[appData.activeProfile];
+  }
+  saveState();
+  renderProfileList();
+  renderAll();
+};
+
+window.savePortableHtml = function() {
+  saveState();
+  closeSetupModal();
+  closeHwModal();
+  closeTeacherModal();
+  closeAddSlotModal();
+  closeProfileModal();
+
+  const backupEl = document.getElementById("embeddedBackup");
+  const safeJson = JSON.stringify(appData).replace(/<\/script/gi, "<\\/script");
+  backupEl.textContent = safeJson;
+
+  const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const blob = new Blob([fullHtml], { type: "text/html" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Uni_Tracker_${appData.activeProfile.replace(/[^a-z0-9_-]/gi, "_")}.html`;
+  a.click();
+};
+
+window.exportData = function() {
+  saveState();
+  const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Uni_Tracker_Backup.json";
+  a.click();
+};
+
+window.importData = function(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed.profiles) {
+        appData = parsed;
+      } else {
+        appData.profiles[appData.activeProfile] = normalizeProfile(parsed);
+      }
+      for (const k of Object.keys(appData.profiles)) appData.profiles[k] = normalizeProfile(appData.profiles[k]);
+      state = appData.profiles[appData.activeProfile] || Object.values(appData.profiles)[0];
+      saveState();
+      renderAll();
+      showToast("Backup imported successfully!");
+    } catch { alert("Invalid backup JSON file."); }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+};
+
+window.resetProfile = function() {
+  if (!confirm(`Reset all subjects, routine, ticks, homework, and CT marks for "${appData.activeProfile}"?`)) return;
+  state = makeDefaultProfile();
+  appData.profiles[appData.activeProfile] = state;
+  saveState();
+  renderAll();
+  openSetupModal();
+};
+
+function renderAll() {
+  syncTopControls();
+  renderWeekStrip();
+  renderRoutine();
+  renderTaskTable();
+  renderAnalytics();
+  renderWeekMatrix();
+  renderMissedLog();
+  renderCtCards();
+}
+
+// --- Save & Load from PC Folder (app.pyw) ---
+let pcSaveTimer = null;
+
+function setSubStatus(msg) {
+  const sub = document.querySelector(".topbar .sub");
+  if (sub) sub.textContent = `${state.subtitle || "Custom Schedule"} • ${msg}`;
+}
+
+const originalSaveState = saveState;
+saveState = function () {
+  originalSaveState();
+  if (window.pywebview && window.pywebview.api) {
+    clearTimeout(pcSaveTimer);
+    pcSaveTimer = setTimeout(async () => {
+      await window.pywebview.api.save_data(appData);
+      const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      setSubStatus(`Saved to data/app_data.json at ${t}`);
+    }, 150);
+  }
+};
+
+async function loadFromPCFolder() {
+  if (!window.pywebview || !window.pywebview.api) return;
+  usingPywebview = true;
+  const saved = await window.pywebview.api.load_data();
+  if (saved && saved.profiles && Object.keys(saved.profiles).length > 0) {
+    appData = saved;
+    for (const name of Object.keys(appData.profiles)) {
+      appData.profiles[name] = normalizeProfile(appData.profiles[name]);
+    }
+    if (!appData.profiles[appData.activeProfile]) {
+      appData.activeProfile = Object.keys(appData.profiles)[0];
+    }
+    appData.pins = appData.pins || {};
+    state = appData.profiles[appData.activeProfile];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    renderAll();
+    setSubStatus("Loaded from data/app_data.json");
+    if (state.setupDone) closeSetupModal();
+    else openSetupModal();
+  } else {
+    await window.pywebview.api.save_data(appData);
+    setSubStatus("Created data/app_data.json");
+    if (!state.setupDone) openSetupModal();
+  }
+}
+
+window.addEventListener("pywebviewready", loadFromPCFolder);
+window.addEventListener("beforeunload", () => {
+  if (window.pywebview && window.pywebview.api) {
+    window.pywebview.api.save_data(appData);
+  }
+});
+
+renderAll();
+if (window.pywebview && window.pywebview.api) {
+  loadFromPCFolder();
+} else {
+  setTimeout(() => {
+    if (!usingPywebview && !state.setupDone) openSetupModal();
+  }, 250);
+}
+</script>
+</body>
+</html>
