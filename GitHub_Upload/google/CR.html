@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html><head><base target="_top"><style>
+:root{--panel:#151e2f;--raise:#1c263a;--line:#2b3954;--muted:#94a3b8;--blue:#2563eb}
+body{margin:0;padding:20px;background:#0b0f19;color:#f1f5f9;font:14px "Segoe UI",system-ui,sans-serif}
+h1{font-size:20px;margin:0 0 14px}
+input,select,button{font:inherit;color:inherit;background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button{cursor:pointer}button:hover{border-color:var(--blue)}button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
+.primary{background:var(--blue);border-color:var(--blue);font-weight:600}
+.bar,.opt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+#app>.bar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:6px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:900px;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:6px;text-align:center;white-space:pre-line;overflow-wrap:anywhere}
+th,td.day{background:var(--raise);font-size:12px;font-weight:600}
+td{height:74px}td.brk{color:var(--muted)}
+td.cell{background:var(--panel);cursor:pointer}
+td.cell:hover{box-shadow:inset 0 0 0 2px var(--blue)}
+td.cell:empty::after{content:'+';color:var(--muted);font-size:18px}
+td b{display:block}td small{display:block;color:var(--muted);margin-bottom:4px}
+dialog{background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:14px;max-width:min(640px,92vw)}
+dialog::backdrop{background:#0009}
+#msg{color:#93c5fd;min-height:20px}
+#app{display:none}
+</style></head><body>
+<h1>CR Sync</h1>
+<div id="login">
+  <div class="bar"><input id="code" placeholder="Class code"><input id="pass" type="password" placeholder="CR password"><button class="primary" onclick="load()">Open my class</button></div>
+  <p>New class? Create it here.</p>
+  <div class="bar"><input id="cname" placeholder="Class name, e.g. ME 23 Sec A"><input id="newpass" type="password" placeholder="New password (6+)"><input id="invite" placeholder="Invite code"><label><input id="usetpl" type="checkbox" checked> Start with template</label><button onclick="createClass()">Create class</button></div>
+</div>
+<div id="app">
+  <div class="bar">Change applies to
+    <select id="scope" onchange="switchView()"><option value="all">All weeks</option><option value="week">One week only</option><option value="from">A week onward</option></select>
+    <input id="week" type="number" min="1" max="20" value="1" aria-label="Week number" style="width:64px" onchange="switchView()">
+    <button id="pub" class="primary" onclick="publish()">Publish</button>
+    <button onclick="loadTemplate()">Load template</button>
+    <button id="remove" onclick="removeChange()">Remove this change</button>
+  </div>
+  <h3 id="editing"></h3>
+  <div class="scroll"><table id="grid"></table></div>
+</div>
+<p id="msg" role="status"></p>
+<dialog id="dlg">
+  <p id="title"></p>
+  <div id="opts"></div>
+  <p>Use the second line only for a second lab group or an optional course.</p>
+  <div class="bar">Length <select id="len"></select></div>
+  <div class="bar"><button class="primary" onclick="keep()">Save class</button><button onclick="drop()">Remove class</button><button onclick="$('dlg').close()">Cancel</button></div>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const DAYS = {Sa:'Saturday',Su:'Sunday',Mo:'Monday',Tu:'Tuesday',We:'Wednesday',Th:'Thursday',Fr:'Friday'};
+let data, view, editing, dirty = false;
+const say = t => { $('msg').textContent = t; };
+const busy = on => document.querySelectorAll('button,#scope,#week').forEach(b => b.disabled = on);
+
+function call(name, done, ...args) {
+  say('Working…'); busy(true);
+  google.script.run
+    .withSuccessHandler(r => { busy(false); say(''); done(r); })
+    .withFailureHandler(e => {
+      busy(false); say(e.message);
+      if (view) { $('scope').value = view.scope; $('week').value = view.week; }
+    })[name]($('code').value, $('pass').value, ...args);
+}
+function load(note) {
+  const scope = $('scope').value, week = +$('week').value;
+  call('crLoad', r => {
+    data = r; view = {scope, week}; dirty = false;
+    $('login').style.display = 'none'; $('app').style.display = 'block';
+    $('week').hidden = scope === 'all';
+    const label = scope === 'all' ? 'all weeks' : 'Week ' + week + (scope === 'from' ? ' onward' : '');
+    $('editing').textContent = 'You are editing ' + label;
+    $('pub').textContent = 'Publish to ' + label;
+    document.querySelector('h1').textContent = 'CR Sync, class code ' + $('code').value.trim().toUpperCase();
+    $('remove').hidden = scope === 'all' || !r.exists;
+    say(note || (r.special.length ? 'Special routines: ' + r.special.join(', ') : ''));
+    draw();
+  }, scope, week);
+}
+function createClass() {
+  say('Working…'); busy(true);
+  google.script.run
+    .withSuccessHandler(code => {
+      busy(false); $('code').value = code; $('pass').value = $('newpass').value;
+      load('Class created. Send your classmates this code: ' + code);
+    })
+    .withFailureHandler(e => { busy(false); say(e.message); })
+    .crCreate($('cname').value, $('newpass').value, $('invite').value, $('usetpl').checked);
+}
+function switchView() {
+  if (dirty && !confirm('Discard unpublished changes?')) { $('scope').value = view.scope; $('week').value = view.week; return; }
+  load();
+}
+function draw() {
+  const t = $('grid'); t.textContent = '';
+  const top = t.insertRow();
+  data.head.forEach(h => { const th = document.createElement('th'); th.textContent = h; top.appendChild(th); });
+  for (const day in data.grid) {
+    const tr = t.insertRow(); const name = tr.insertCell(); name.textContent = DAYS[day]; name.className = 'day';
+    for (let c = 1; c < data.head.length; c++) {
+      const p = parseInt(data.head[c], 10), td = tr.insertCell();
+      if (!p) { td.textContent = 'Break'; td.className = 'brk'; continue; }
+      const slot = data.grid[day][p];
+      td.className = 'cell';
+      td.onclick = () => edit(day, p);
+      td.tabIndex = 0; td.onkeydown = e => { if (e.key === 'Enter') edit(day, p); };
+      if (!slot) continue;
+      slot.text.split('\n').forEach(line => {
+        const cut = line.indexOf('|'), code = document.createElement('b'), info = document.createElement('small');
+        code.textContent = (cut < 0 ? line : line.slice(0, cut)).replace(/^\s*G([12])\s*:/i, 'Group $1:').trim();
+        info.textContent = cut < 0 ? '' : line.slice(cut + 1).trim();
+        td.append(code, info);
+      });
+      td.colSpan = slot.span; c += slot.span - 1;
+    }
+  }
+}
+function edit(day, p) {
+  editing = {day, p};
+  const slot = data.grid[day][p], lines = slot ? slot.text.split('\n') : [];
+  $('title').textContent = DAYS[day] + ', period ' + p;
+  $('opts').textContent = '';
+  for (let i = 0; i < Math.max(2, lines.length); i++) {
+    const line = lines[i] || '', tag = line.match(/^\s*G\s*([12])\s*:\s*/i);
+    const rest = tag ? line.slice(tag[0].length) : line, cut = rest.indexOf('|');
+    const row = document.createElement('div'); row.className = 'opt';
+    row.innerHTML = '<select aria-label="For"><option value="">Everyone</option><option value="1">Lab group 1</option><option value="2">Lab group 2</option></select><input placeholder="Class, e.g. ME 351"><input placeholder="Teacher, room">';
+    const [who, code, meta] = row.children;
+    who.value = tag ? tag[1] : '';
+    code.value = (cut < 0 ? rest : rest.slice(0, cut)).trim();
+    meta.value = cut < 0 ? '' : rest.slice(cut + 1).trim();
+    $('opts').appendChild(row);
+  }
+  $('len').textContent = '';
+  for (let n = 1; n <= (p <= 6 ? 6 : 9) - p + 1; n++) $('len').add(new Option(n + (n > 1 ? ' periods' : ' period'), n));
+  $('len').value = slot ? slot.span : 1;
+  $('dlg').showModal();
+}
+function keep() {
+  const lines = [...$('opts').children].map(row => {
+    const [who, code, meta] = [...row.children].map(e => e.value.trim());
+    return code ? (who ? 'G' + who + ': ' : '') + code + (meta ? ' | ' + meta : '') : '';
+  }).filter(Boolean);
+  if (!lines.length) return drop();
+  const day = data.grid[editing.day], p = editing.p, span = +$('len').value;
+  for (let k = p + 1; k < p + span; k++) delete day[k];
+  day[p] = {text: lines.join('\n'), span};
+  finish();
+}
+function drop() { delete data.grid[editing.day][editing.p]; finish(); }
+function finish() { dirty = true; $('dlg').close(); draw(); say('Not published yet'); }
+function loadTemplate() {
+  if (dirty && !confirm('Replace your unpublished changes with the template?')) return;
+  call('crTemplate', grid => { data.grid = grid; dirty = true; draw(); say('Template loaded. Press Publish to save it.'); });
+}
+function publish() { call('crSave', () => load('Published'), view.scope, view.week, data.grid); }
+function removeChange() {
+  if (confirm('Remove this special routine?')) call('crRemove', () => load('Removed'), view.scope, view.week);
+}
+</script>
+</body></html>
